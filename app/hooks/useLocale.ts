@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import type { Locale } from "@/lib/i18n";
 
@@ -8,19 +8,31 @@ function isLocale(value: string | undefined): value is Locale {
   return value === "es" || value === "en";
 }
 
-function getInitialLocale(): Locale {
-  if (typeof document !== "undefined") {
-    const cookieValue = document.cookie
-      .split("; ")
-      .find((cookie) => cookie.startsWith(`${localeCookie}=`))
-      ?.split("=")[1];
+export function parseLocaleCookie(cookieHeader: string): Locale | undefined {
+  const cookieValue = cookieHeader
+    .split(";")
+    .map((cookie) => cookie.trim())
+    .find((cookie) => cookie.startsWith(`${localeCookie}=`))
+    ?.slice(localeCookie.length + 1)
+    .trim();
 
-    if (isLocale(cookieValue)) {
-      return cookieValue;
-    }
+  return isLocale(cookieValue) ? cookieValue : undefined;
+}
+
+export function serializeLocaleCookie(locale: Locale, secure: boolean): string {
+  return `${localeCookie}=${locale}; path=/; max-age=31536000; SameSite=Lax${
+    secure ? "; Secure" : ""
+  }`;
+}
+
+function resolveLocale(): Locale {
+  const cookieLocale = parseLocaleCookie(document.cookie);
+
+  if (cookieLocale) {
+    return cookieLocale;
   }
 
-  if (typeof navigator !== "undefined" && navigator.language.toLowerCase().startsWith("en")) {
+  if (navigator.language.toLowerCase().startsWith("en")) {
     return "en";
   }
 
@@ -28,13 +40,17 @@ function getInitialLocale(): Locale {
 }
 
 export function useLocale() {
-  const [locale, setLocaleState] = useState<Locale>(getInitialLocale);
+  const [locale, setLocaleState] = useState<Locale>("es");
+
+  useEffect(() => {
+    setLocaleState(resolveLocale());
+  }, []);
 
   const setLocale = useCallback((nextLocale: Locale) => {
     setLocaleState(nextLocale);
 
     if (typeof document !== "undefined") {
-      document.cookie = `${localeCookie}=${nextLocale}; path=/; max-age=31536000; samesite=lax`;
+      document.cookie = serializeLocaleCookie(nextLocale, process.env.NODE_ENV === "production");
     }
   }, []);
 
