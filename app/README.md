@@ -23,6 +23,13 @@ npm run typecheck
 npm run build
 ```
 
+## Dependency Audit
+
+`npm audit` currently reports two moderate upstream advisory chains in the
+latest published `next` and `prisma` releases. The available automatic fixes
+downgrade major versions and must not be applied with `npm audit fix --force`.
+Recheck the audit when dependencies are updated and before deployment.
+
 ## Deploy on Vercel
 
 Use `app/` as the Vercel Root Directory.
