@@ -51,7 +51,10 @@ export const AnyNull = runtime.AnyNull
 
 
 export const ModelName = {
-
+  Owner: 'Owner',
+  OwnerSession: 'OwnerSession',
+  Business: 'Business',
+  LoyaltyProgram: 'LoyaltyProgram'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -68,4 +71,77 @@ export const TransactionIsolationLevel = runtime.makeStrictEnum({
 } as const)
 
 export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof typeof TransactionIsolationLevel]
+
+
+export const OwnerScalarFieldEnum = {
+  id: 'id',
+  email: 'email',
+  passwordHash: 'passwordHash',
+  locale: 'locale',
+  createdAt: 'createdAt'
+} as const
+
+export type OwnerScalarFieldEnum = (typeof OwnerScalarFieldEnum)[keyof typeof OwnerScalarFieldEnum]
+
+
+export const OwnerSessionScalarFieldEnum = {
+  id: 'id',
+  tokenHash: 'tokenHash',
+  ownerId: 'ownerId',
+  expiresAt: 'expiresAt'
+} as const
+
+export type OwnerSessionScalarFieldEnum = (typeof OwnerSessionScalarFieldEnum)[keyof typeof OwnerSessionScalarFieldEnum]
+
+
+export const BusinessScalarFieldEnum = {
+  id: 'id',
+  ownerId: 'ownerId',
+  name: 'name',
+  logoUrl: 'logoUrl',
+  primaryColor: 'primaryColor',
+  phoneCountryCode: 'phoneCountryCode',
+  phoneNumber: 'phoneNumber',
+  contactEmail: 'contactEmail',
+  instagram: 'instagram',
+  address: 'address',
+  registrationToken: 'registrationToken',
+  locale: 'locale'
+} as const
+
+export type BusinessScalarFieldEnum = (typeof BusinessScalarFieldEnum)[keyof typeof BusinessScalarFieldEnum]
+
+
+export const LoyaltyProgramScalarFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  requiredStamps: 'requiredStamps',
+  rewardText: 'rewardText'
+} as const
+
+export type LoyaltyProgramScalarFieldEnum = (typeof LoyaltyProgramScalarFieldEnum)[keyof typeof LoyaltyProgramScalarFieldEnum]
+
+
+export const SortOrder = {
+  asc: 'asc',
+  desc: 'desc'
+} as const
+
+export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+export const QueryMode = {
+  default: 'default',
+  insensitive: 'insensitive'
+} as const
+
+export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
+
+
+export const NullsOrder = {
+  first: 'first',
+  last: 'last'
+} as const
+
+export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
 

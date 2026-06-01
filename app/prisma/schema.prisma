@@ -6,3 +6,46 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+model Owner {
+  id           String         @id @default(cuid())
+  email        String         @unique
+  passwordHash String
+  locale       String         @default("es")
+  sessions     OwnerSession[]
+  business     Business?
+  createdAt    DateTime       @default(now())
+}
+
+model OwnerSession {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  ownerId   String
+  expiresAt DateTime
+  owner     Owner    @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+}
+
+model Business {
+  id                String          @id @default(cuid())
+  ownerId           String          @unique
+  name              String
+  logoUrl           String?
+  primaryColor      String          @default("#6366F1")
+  phoneCountryCode  String
+  phoneNumber       String
+  contactEmail      String
+  instagram         String
+  address           String
+  registrationToken String          @unique
+  locale            String          @default("es")
+  owner             Owner           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  loyaltyProgram    LoyaltyProgram?
+}
+
+model LoyaltyProgram {
+  id             String   @id @default(cuid())
+  businessId     String   @unique
+  requiredStamps Int
+  rewardText     String
+  business       Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+}

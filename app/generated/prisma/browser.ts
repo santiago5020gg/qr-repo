@@ -17,4 +17,23 @@ import * as Prisma from './internal/prismaNamespaceBrowser'
 export { Prisma }
 export * as $Enums from './enums'
 export * from './enums';
-
+/**
+ * Model Owner
+ * 
+ */
+export type Owner = Prisma.OwnerModel
+/**
+ * Model OwnerSession
+ * 
+ */
+export type OwnerSession = Prisma.OwnerSessionModel
+/**
+ * Model Business
+ * 
+ */
+export type Business = Prisma.BusinessModel
+/**
+ * Model LoyaltyProgram
+ * 
+ */
+export type LoyaltyProgram = Prisma.LoyaltyProgramModel
