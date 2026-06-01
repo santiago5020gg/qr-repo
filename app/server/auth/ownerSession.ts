@@ -138,6 +138,13 @@ export async function findValidOwnerSession(
   }) as Promise<OwnerSessionWithOwner | null>;
 }
 
+export async function requireOwnerSession(
+  prisma: PrismaClient,
+  token: string | undefined,
+) {
+  return findValidOwnerSession(prisma, token);
+}
+
 export async function deleteOwnerSession(
   prisma: PrismaClient,
   token: string | undefined,

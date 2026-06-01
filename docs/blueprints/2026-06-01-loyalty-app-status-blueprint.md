@@ -58,10 +58,10 @@ Resultado:
 
 | Gate | Estado | Detalle |
 | --- | --- | --- |
-| `npm test` | Falla | `78` tests pasan. Falla `tests/components/business/BusinessSettingsForm.test.tsx` porque `components/business/BusinessSettingsForm.tsx` aun no existe. |
+| `npm test` | Pasa | `81` tests pasan. |
 | `npm run lint` | Pasa | Sin errores. |
-| `npm run typecheck` | Falla | Upload parcial usa `duplex` fuera del tipo `RequestInit`; cast incompleto en `tests/api/business.test.ts`; falta `BusinessSettingsForm`. |
-| `npm run build` | Falla | Mismo error de tipado de `duplex` en `pages/api/business/logo.ts`. |
+| `npm run typecheck` | Pasa | Sin errores. |
+| `npm run build` | Pasa | Build de produccion completo con `/configurar-negocio` y `/panel/ajustes`. |
 
 ## Implementado Y Versionado
 
@@ -101,6 +101,7 @@ Resultado:
 - [x] `fetcher<T>` robusto ante errores HTTP y JSON invalido.
 - [x] Migracion SQL offline inicial creada.
 - [ ] Aplicar migracion contra PostgreSQL real. Requiere `DATABASE_URL`.
+- [x] Bloqueo validado el `2026-06-01`: `npx prisma migrate deploy` falla antes de conectar porque `DATABASE_URL` no esta configurada.
 
 ### Landing Publica
 
@@ -123,42 +124,42 @@ Resultado:
 - [x] Formularios presentacionales y containers.
 - [x] Errores de autenticacion localizados.
 
-## En Progreso No Versionado
+## Implementado En Plan 2 / Task 5
 
 ### Plan 2 / Task 5: Negocio, Logo Y Ajustes
 
-Backend parcial:
+Backend:
 
 - [x] Dependencia `@vercel/blob` agregada localmente.
-- [x] `businessSchemas.ts` parcial con Zod e Instagram normalizado.
-- [x] `businessService.ts` parcial para leer, crear y actualizar negocio.
+- [x] `businessSchemas.ts` con Zod e Instagram normalizado.
+- [x] `businessService.ts` para leer, crear y actualizar negocio.
 - [x] Generacion de `registrationToken` aleatorio.
-- [x] Upload Blob publico parcial.
-- [x] API parcial `/api/business`.
-- [x] API parcial `/api/business/logo`.
-- [x] Helper parcial `requireOwnerSession`.
-- [x] Tests backend parciales de schema, servicio y API.
+- [x] Upload Blob publico con limite de 2 MB, imagenes unicamente y errores visibles.
+- [x] API `/api/business`.
+- [x] API `/api/business/logo`.
+- [x] Helper `requireOwnerSession`.
+- [x] Tests backend de schema, servicio y API.
 
-Frontend pendiente dentro del mismo task:
+Frontend:
 
-- [ ] `hooks/useBusiness.ts`.
-- [ ] `components/business/BusinessIdentityStep.tsx`.
-- [ ] `components/business/BusinessProgramStep.tsx`.
-- [ ] `components/business/BusinessSettingsForm.tsx`.
-- [ ] `containers/business/BusinessOnboardingContainer.tsx`.
-- [ ] `containers/business/BusinessSettingsContainer.tsx`.
-- [ ] `pages/configurar-negocio.tsx`.
-- [ ] `pages/panel/ajustes.tsx`.
+- [x] `hooks/useBusiness.ts`.
+- [x] `components/business/BusinessIdentityStep.tsx`.
+- [x] `components/business/BusinessProgramStep.tsx`.
+- [x] `components/business/BusinessSettingsForm.tsx`.
+- [x] `containers/business/BusinessOnboardingContainer.tsx`.
+- [x] `containers/business/BusinessSettingsContainer.tsx`.
+- [x] `pages/configurar-negocio.tsx`.
+- [x] `pages/panel/ajustes.tsx`.
 
-Errores conocidos que deben resolverse antes de versionar este bloque:
+Validacion del bloque:
 
-- [ ] Corregir `RequestInit.duplex` en `pages/api/business/logo.ts`.
-- [ ] Corregir cast del mock `ApiResponse` en `tests/api/business.test.ts`.
-- [ ] Crear `BusinessSettingsForm.tsx` para completar el test rojo existente.
-- [ ] Ejecutar y corregir `npm test`, `npm run lint`, `npm run typecheck`, `npm run build`.
-- [ ] Revisar encoding UTF-8 de mensajes `Instagram no valido` en archivos parciales.
-- [ ] Auditar si `requireOwnerSession` debe lanzar error o devolver `null`; mantener contrato coherente en APIs.
-- [ ] Versionar el bloque solo cuando todos los gates pasen.
+- [x] Corregir `RequestInit.duplex` en `pages/api/business/logo.ts`.
+- [x] Corregir cast del mock `ApiResponse` en `tests/api/business.test.ts`.
+- [x] Crear `BusinessSettingsForm.tsx` para completar el test rojo existente.
+- [x] Ejecutar y corregir `npm test`, `npm run lint`, `npm run typecheck`, `npm run build`.
+- [x] Revisar encoding UTF-8 de mensajes `Instagram no valido` en archivos parciales.
+- [x] Auditar si `requireOwnerSession` debe lanzar error o devolver `null`; las APIs mantienen contrato coherente con `null` para sesion ausente.
+- [x] Versionar el bloque solo cuando todos los gates pasen.
 
 ## Pendiente Por Implementar
 
@@ -211,16 +212,16 @@ Errores conocidos que deben resolverse antes de versionar este bloque:
 
 Orden recomendado:
 
-1. [ ] No modificar ni limpiar los archivos parciales actuales.
-2. [ ] Completar Plan 2 / Task 5 desde el estado no versionado preservado.
-3. [ ] Resolver los tres errores actuales de test/typecheck/build.
-4. [ ] Completar UI onboarding y ajustes.
-5. [ ] Verificar integracion real de `normalizeInstagram` en create y update.
-6. [ ] Ejecutar suite completa, lint, typecheck y build.
-7. [ ] Revisar cumplimiento y calidad del bloque de negocio.
-8. [ ] Crear commit unico para onboarding y ajustes.
-9. [ ] Configurar PostgreSQL real y ejecutar `npx prisma migrate deploy`.
-10. [ ] Continuar Plan 3 en adelante.
+1. [x] No modificar ni limpiar los archivos parciales actuales.
+2. [x] Completar Plan 2 / Task 5 desde el estado no versionado preservado.
+3. [x] Resolver los tres errores actuales de test/typecheck/build.
+4. [x] Completar UI onboarding y ajustes.
+5. [x] Verificar integracion real de `normalizeInstagram` en create y update.
+6. [x] Ejecutar suite completa, lint, typecheck y build.
+7. [x] Revisar cumplimiento y calidad del bloque de negocio.
+8. [x] Crear commit unico para onboarding y ajustes.
+9. [ ] Configurar PostgreSQL real y ejecutar `npx prisma migrate deploy`. Bloqueado hasta recibir `DATABASE_URL`.
+10. [ ] Continuar Plan 3 en adelante. Fuera del alcance solicitado.
 
 ## Commits Relevantes
 
