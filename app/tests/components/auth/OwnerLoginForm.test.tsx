@@ -21,6 +21,33 @@ it("disables login when the email is invalid", async () => {
   expect(onSubmit).not.toHaveBeenCalled();
 });
 
+it("shows the password required error after blur on an empty password", async () => {
+  const onSubmit = vi.fn();
+  const user = userEvent.setup();
+
+  render(<OwnerLoginForm locale="en" onSubmit={onSubmit} />);
+
+  await user.type(screen.getByRole("textbox", { name: "Email" }), "admin@example.com");
+  await user.click(screen.getByLabelText("Password"));
+  await user.tab();
+
+  expect(screen.getByText("Enter your password")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Log in" })).toBeEnabled();
+});
+
+it("shows the password required error when submitting an empty password", async () => {
+  const onSubmit = vi.fn();
+  const user = userEvent.setup();
+
+  render(<OwnerLoginForm locale="es" onSubmit={onSubmit} />);
+
+  await user.type(screen.getByRole("textbox", { name: "Correo" }), "admin@example.com");
+  await user.click(screen.getByRole("button", { name: "Ingresar" }));
+
+  expect(screen.getByText("Ingresa tu contrase\u00f1a")).toBeInTheDocument();
+  expect(onSubmit).not.toHaveBeenCalled();
+});
+
 it("submits the login values when the form is valid", async () => {
   const onSubmit = vi.fn();
   const user = userEvent.setup();

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
 import { Button } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/TextField";
@@ -50,26 +50,21 @@ export function OwnerLoginForm({
   const labels = copy[locale];
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [passwordTouched, setPasswordTouched] = useState(false);
+  const [submitAttempted, setSubmitAttempted] = useState(false);
 
-  const validation = useMemo(() => {
-    const normalizedEmail = email.trim();
-    const emailError = normalizedEmail.length > 0 && !isEmailValid(normalizedEmail)
-      ? labels.emailInvalid
-      : null;
-    const passwordError = password.length > 0 ? null : null;
-    const canSubmit = isEmailValid(normalizedEmail) && password.length > 0 && !loading;
-
-    return {
-      canSubmit,
-      emailError,
-      passwordError,
-    };
-  }, [email, labels, loading, password]);
+  const normalizedEmail = email.trim();
+  const emailError =
+    normalizedEmail.length > 0 && !isEmailValid(normalizedEmail) ? labels.emailInvalid : null;
+  const passwordError =
+    (passwordTouched || submitAttempted) && password.length === 0 ? labels.passwordRequired : null;
+  const canSubmit = isEmailValid(normalizedEmail) && !loading;
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setSubmitAttempted(true);
 
-    if (!validation.canSubmit) {
+    if (!isEmailValid(normalizedEmail) || password.length === 0) {
       return;
     }
 
@@ -97,7 +92,7 @@ export function OwnerLoginForm({
           <TextField
             autoComplete="email"
             disabled={loading}
-            error={validation.emailError ?? undefined}
+            error={emailError ?? undefined}
             label={labels.email}
             onChange={(event) => setEmail(event.target.value)}
             type="email"
@@ -106,15 +101,16 @@ export function OwnerLoginForm({
           <TextField
             autoComplete="current-password"
             disabled={loading}
-            error={validation.passwordError ?? undefined}
+            error={passwordError ?? undefined}
             label={labels.password}
+            onBlur={() => setPasswordTouched(true)}
             onChange={(event) => setPassword(event.target.value)}
             type="password"
             value={password}
           />
         </div>
 
-        <Button className="mt-6 w-full" loading={loading} type="submit" disabled={!validation.canSubmit}>
+        <Button className="mt-6 w-full" loading={loading} type="submit" disabled={!canSubmit}>
           {labels.submit}
         </Button>
       </form>

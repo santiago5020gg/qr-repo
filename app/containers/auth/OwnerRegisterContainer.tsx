@@ -17,10 +17,12 @@ type OwnerAuthResponse = {
 const copy = {
   en: {
     apiError: "Unable to create the owner account",
+    emailAlreadyRegistered: "Email already registered",
     networkError: "A network error occurred",
   },
   es: {
     apiError: "No se pudo crear la cuenta de due\u00f1o",
+    emailAlreadyRegistered: "El correo ya est\u00e1 registrado",
     networkError: "Ocurri\u00f3 un error de red",
   },
 } as const;
@@ -58,13 +60,13 @@ export function OwnerRegisterContainer({ locale }: { locale: Locale }) {
         },
         method: "POST",
       });
-      const payload = await readJson<OwnerAuthResponse & { message?: string }>(response);
 
       if (!response.ok) {
-        setError(payload?.message ?? labels.apiError);
+        setError(response.status === 409 ? labels.emailAlreadyRegistered : labels.apiError);
         return;
       }
 
+      const payload = await readJson<OwnerAuthResponse>(response);
       router.replace(payload?.businessConfigured ? "/panel" : "/configurar-negocio");
     } catch {
       setError(labels.networkError);

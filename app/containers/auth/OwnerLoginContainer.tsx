@@ -16,11 +16,13 @@ type OwnerAuthResponse = {
 
 const copy = {
   en: {
-    apiError: "Invalid email or password",
+    apiError: "Unable to sign in",
+    invalidCredentials: "Invalid email or password",
     networkError: "A network error occurred",
   },
   es: {
-    apiError: "Correo o contrase\u00f1a inv\u00e1lidos",
+    apiError: "No se pudo iniciar sesi\u00f3n",
+    invalidCredentials: "Correo o contrase\u00f1a inv\u00e1lidos",
     networkError: "Ocurri\u00f3 un error de red",
   },
 } as const;
@@ -51,13 +53,13 @@ export function OwnerLoginContainer({ locale }: { locale: Locale }) {
         },
         method: "POST",
       });
-      const payload = await readJson<OwnerAuthResponse & { message?: string }>(response);
 
       if (!response.ok) {
-        setError(payload?.message ?? labels.apiError);
+        setError(response.status === 401 ? labels.invalidCredentials : labels.apiError);
         return;
       }
 
+      const payload = await readJson<OwnerAuthResponse>(response);
       router.replace(payload?.businessConfigured ? "/panel" : "/configurar-negocio");
     } catch {
       setError(labels.networkError);
