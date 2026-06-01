@@ -6,6 +6,8 @@ type TextFieldProps = InputHTMLAttributes<HTMLInputElement> & {
 };
 
 export function TextField({
+  "aria-describedby": ariaDescribedBy,
+  "aria-invalid": ariaInvalid,
   className = "",
   error,
   id,
@@ -15,22 +17,27 @@ export function TextField({
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const errorId = `${inputId}-error`;
+  const describedBy = [ariaDescribedBy, error ? errorId : undefined]
+    .filter(Boolean)
+    .join(" ");
 
   return (
-    <label className="grid gap-1 text-sm font-medium text-slate-800" htmlFor={inputId}>
-      {label}
+    <div className="grid gap-1">
+      <label className="text-sm font-medium text-slate-800" htmlFor={inputId}>
+        {label}
+      </label>
       <input
-        aria-describedby={error ? errorId : undefined}
-        aria-invalid={Boolean(error)}
         className={`rounded-md border border-slate-300 px-3 py-2 text-slate-950 ${className}`}
         id={inputId}
         {...props}
+        aria-describedby={describedBy || undefined}
+        aria-invalid={error ? true : ariaInvalid}
       />
       {error ? (
         <span className="text-sm text-red-700" id={errorId}>
           {error}
         </span>
       ) : null}
-    </label>
+    </div>
   );
 }

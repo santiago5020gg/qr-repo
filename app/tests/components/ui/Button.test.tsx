@@ -6,3 +6,15 @@ it("disables the button while loading", () => {
   render(<Button loading>Guardar</Button>);
   expect(screen.getByRole("button", { name: "Guardar" })).toBeDisabled();
 });
+
+it("preserves the loading aria-busy state when native props try to override it", () => {
+  render(
+    <Button aria-busy={false} loading>
+      Guardar
+    </Button>,
+  );
+  expect(screen.getByRole("button", { name: "Guardar" })).toHaveAttribute(
+    "aria-busy",
+    "true",
+  );
+});

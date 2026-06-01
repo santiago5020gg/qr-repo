@@ -12,6 +12,7 @@ const variantClasses = {
 };
 
 export function Button({
+  "aria-busy": ariaBusy,
   className = "",
   disabled,
   loading = false,
@@ -21,11 +22,11 @@ export function Button({
 }: ButtonProps) {
   return (
     <button
-      aria-busy={loading}
       className={`rounded-md px-4 py-2 font-medium disabled:cursor-not-allowed disabled:opacity-60 ${variantClasses[variant]} ${className}`}
       disabled={disabled || loading}
       type={type}
       {...props}
+      aria-busy={loading || ariaBusy}
     />
   );
 }
