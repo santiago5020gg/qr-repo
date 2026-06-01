@@ -1,10 +1,18 @@
 export async function fetcher<T>(url: string): Promise<T> {
   const response = await fetch(url);
-  const data = await response.json();
+  const data: unknown = await response.json().catch(() => undefined);
 
   if (!response.ok) {
-    throw new Error(data.message);
+    const message =
+      typeof data === "object" &&
+      data !== null &&
+      "message" in data &&
+      typeof data.message === "string"
+        ? data.message
+        : `HTTP ${response.status} ${response.statusText}`.trim();
+
+    throw new Error(message);
   }
 
-  return data;
+  return data as T;
 }
