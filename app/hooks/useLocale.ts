@@ -43,7 +43,17 @@ export function useLocale() {
   const [locale, setLocaleState] = useState<Locale>("es");
 
   useEffect(() => {
-    setLocaleState(resolveLocale());
+    let mounted = true;
+
+    queueMicrotask(() => {
+      if (mounted) {
+        setLocaleState(resolveLocale());
+      }
+    });
+
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   const setLocale = useCallback((nextLocale: Locale) => {

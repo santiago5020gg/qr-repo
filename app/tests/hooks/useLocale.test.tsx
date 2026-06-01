@@ -1,4 +1,4 @@
-import { renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { parseLocaleCookie, serializeLocaleCookie, useLocale } from "@/hooks/useLocale";
@@ -47,6 +47,24 @@ describe("useLocale", () => {
 
     expect(renderedLocales[0]).toBe("es");
     await waitFor(() => expect(result.current.locale).toBe("en"));
+  });
+
+  it("defers post-mount synchronization to preserve the hydration render", () => {
+    document.cookie = "loyalty_locale=en; path=/";
+    let synchronizeLocale: VoidFunction | undefined;
+
+    vi.spyOn(globalThis, "queueMicrotask").mockImplementation((callback) => {
+      synchronizeLocale = callback;
+    });
+
+    const { result } = renderHook(() => useLocale());
+
+    expect(result.current.locale).toBe("es");
+    expect(synchronizeLocale).toBeTypeOf("function");
+
+    act(() => synchronizeLocale?.());
+
+    expect(result.current.locale).toBe("en");
   });
 
   it("falls back to navigator language after mount", async () => {
