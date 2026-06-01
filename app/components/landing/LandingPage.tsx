@@ -45,7 +45,7 @@ export function LandingPage({ locale }: LandingPageProps) {
             <div className="flex items-start justify-between gap-5">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.22em] text-emerald-200">
-                  Loyalty card
+                  {translate(locale, "landing.preview.label")}
                 </p>
                 <h2 className="mt-3 text-2xl font-bold">
                   {translate(locale, "landing.preview.title")}

@@ -11,6 +11,7 @@ export type TranslationKey =
   | "landing.eyebrow"
   | "landing.headline"
   | "landing.copy"
+  | "landing.preview.label"
   | "landing.preview.title"
   | "landing.preview.reward"
   | "landing.preview.progress";
@@ -28,6 +29,7 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     "landing.headline": "Convierte cada visita en una razón para volver.",
     "landing.copy":
       "Crea una tarjeta digital para tu negocio, premia a tus clientes frecuentes y mantén tu comunidad cerca.",
+    "landing.preview.label": "Tarjeta de lealtad",
     "landing.preview.title": "Tu café favorito",
     "landing.preview.reward": "Tu próximo café va por la casa",
     "landing.preview.progress": "7 de 10 visitas",
@@ -44,6 +46,7 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     "landing.headline": "Turn every visit into a reason to come back.",
     "landing.copy":
       "Create a digital card for your business, reward your regulars, and keep your community close.",
+    "landing.preview.label": "Loyalty card",
     "landing.preview.title": "Your favorite coffee shop",
     "landing.preview.reward": "Your next coffee is on us",
     "landing.preview.progress": "7 of 10 visits",
