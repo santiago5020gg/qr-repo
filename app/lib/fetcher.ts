@@ -1,8 +1,8 @@
 export async function fetcher<T>(url: string): Promise<T> {
   const response = await fetch(url);
-  const data: unknown = await response.json().catch(() => undefined);
 
   if (!response.ok) {
+    const data: unknown = await response.json().catch(() => undefined);
     const message =
       typeof data === "object" &&
       data !== null &&
@@ -14,5 +14,5 @@ export async function fetcher<T>(url: string): Promise<T> {
     throw new Error(message);
   }
 
-  return data as T;
+  return (await response.json()) as T;
 }

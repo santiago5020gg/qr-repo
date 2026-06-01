@@ -1,6 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 
-import { prisma } from "@/server/db";
+import { getPrisma } from "@/server/db";
 
 type HealthResponse =
   | { status: "ok" }
@@ -18,6 +18,7 @@ export default async function handler(
   }
 
   try {
+    const prisma = getPrisma();
     await prisma.$queryRaw`SELECT 1`;
     return response.status(200).json({ status: "ok" });
   } catch {
