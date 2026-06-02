@@ -1,46 +1,34 @@
 # Loyalty App - Blueprint De Estado
 
-Fecha de congelamiento: 2026-06-01  
-Rama: `master`  
-Ultimo commit estable auditado: `066f169 localize owner auth errors`
+Fecha de congelamiento: 2026-06-02
+Rama de trabajo: `plan-6-e2e-deployment`
+Ultimo commit estable auditado: `02f7b03 feat: complete e2e deployment hardening`
 
 ## Objetivo Del Documento
 
-Este blueprint congela el trabajo actual sin descartar archivos parciales. Resume:
+Este blueprint congela el trabajo actual sin descartar material de referencia. Resume:
 
 1. Funcionalidad implementada y versionada.
-2. Trabajo en progreso no versionado.
+2. Estado operativo local verificado.
 3. Funcionalidad pendiente.
 4. TODO operativo para reanudar sin perder contexto.
 
 ## Estado Git Congelado
 
-El codigo versionado llega hasta autenticacion y pantallas de acceso del dueno.
+El codigo versionado llega hasta Plan 6: seed determinista, mailbox E2E protegido,
+rate limits PostgreSQL, Playwright, checks responsive, configuracion Vercel y guia
+de despliegue. No quedan cambios de implementacion pendientes fuera de commit.
 
-Cambios de implementacion parciales preservados fuera de commit:
-
-```text
-M  app/package-lock.json
-M  app/package.json
-M  app/server/auth/ownerSession.ts
-?? app/pages/api/business/
-?? app/server/business/businessSchemas.ts
-?? app/server/business/businessService.ts
-?? app/tests/api/business.test.ts
-?? app/tests/components/business/
-?? app/tests/server/business/businessSchemas.test.ts
-?? app/tests/server/business/businessService.test.ts
-```
-
-Material de referencia preexistente sin versionar:
+Material de referencia preexistente sin versionar en el checkout principal:
 
 ```text
 ?? prompt app.md
+?? prompt blueprint.md
 ?? prompt guia dominios.md
 ?? referencias/
 ```
 
-No se deben eliminar ni revertir estos archivos al reanudar.
+No se deben eliminar ni revertir estos archivos de referencia al reanudar.
 
 ## Verificacion Actual
 
@@ -52,16 +40,23 @@ npm test
 npm run lint
 npm run typecheck
 npm run build
+npx prisma migrate deploy
+npx prisma db seed
+npm run test:e2e
 ```
 
 Resultado:
 
 | Gate | Estado | Detalle |
 | --- | --- | --- |
-| `npm test` | Pasa | `113` tests pasan. |
+| `npm test` | Pasa | `125` tests pasan. |
 | `npm run lint` | Pasa | Sin errores. |
 | `npm run typecheck` | Pasa | Sin errores. |
-| `npm run build` | Pasa | Build de produccion completo con rutas de negocio, cliente, QR, escaneo, dashboard y gestion de clientes. |
+| `npm run build` | Pasa | Build de produccion completo, incluyendo `/api/test/mailbox` protegido para E2E no productivo. |
+| `npx prisma migrate deploy` | Pasa | PostgreSQL 17 local `loyalty_release`: cinco migraciones aplicadas. |
+| `npx prisma db seed` | Pasa | Seed determinista cargado. |
+| `npm run test:e2e` | Pasa | `5` flujos Playwright pasan contra PostgreSQL local desechable. |
+| `GET /api/health` | Pasa | App local escuchando en `http://127.0.0.1:3000`, respuesta HTTP `200`. |
 
 ## Implementado Y Versionado
 
@@ -222,15 +217,26 @@ Validacion del bloque:
 
 ### Plan 6: E2E Y Despliegue
 
-- [ ] Seed determinista.
-- [ ] Mailbox E2E.
-- [ ] Rate limits PostgreSQL para login y OTP.
-- [ ] Playwright para flujos criticos.
-- [ ] Checks responsive.
-- [ ] `vercel.json`.
-- [ ] Guia final de despliegue.
-- [ ] Variables de entorno completas.
-- [ ] Gate de release sobre DB desechable.
+- [x] Seed determinista.
+- [x] Mailbox E2E protegido: solo `E2E_MAILBOX_ENABLED=true` fuera de produccion.
+- [x] Rate limits PostgreSQL para login y OTP.
+- [x] Migracion SQL offline `20260602030000_rate_limit_buckets`.
+- [x] Playwright para flujos criticos.
+- [x] El flujo E2E de sellos valida premio persistido, notificacion enviada y ciclo nuevo vacio.
+- [x] Checks responsive.
+- [x] `vercel.json`.
+- [x] Guia final de despliegue.
+- [x] Variables de entorno completas.
+- [x] Gate de release sobre DB desechable.
+
+Validacion local del bloque:
+
+- [x] Ejecutar pruebas focalizadas de mailbox, endpoint de prueba, rate limit y APIs de autenticacion.
+- [x] Ejecutar `npm test`: `125` tests pasan.
+- [x] Ejecutar `npm run lint`, `npm run typecheck` y `npm run build`.
+- [x] Ejecutar `npx prisma migrate deploy` y `npx prisma db seed` contra PostgreSQL 17 local desechable.
+- [x] Ejecutar `npm run test:e2e`: `5` flujos Playwright pasan.
+- [x] Confirmar app local operativa con `GET /api/health`: HTTP `200`.
 
 ## TODO Para Reanudar
 
@@ -244,24 +250,28 @@ Orden recomendado:
 6. [x] Ejecutar suite completa, lint, typecheck y build.
 7. [x] Revisar cumplimiento y calidad del bloque de negocio.
 8. [x] Crear commit unico para onboarding y ajustes.
-9. [ ] Configurar PostgreSQL real y ejecutar `npx prisma migrate deploy`. Bloqueado hasta recibir `DATABASE_URL`.
+9. [x] Configurar PostgreSQL 17 local y ejecutar `npx prisma migrate deploy`.
 10. [x] Completar Plan 3: cliente, OTP y tarjeta digital.
 11. [x] Completar Plan 4: sellos, QR y escaneo.
 12. [x] Completar Plan 5: dashboard y clientes.
-13. [ ] Continuar Plan 6: E2E y despliegue. Fuera del alcance solicitado.
+13. [x] Implementar Plan 6: seed, mailbox E2E, rate limits, Playwright, responsive, Vercel y documentacion.
+14. [x] Ejecutar gate final de Plan 6 contra PostgreSQL desechable: `npx prisma migrate deploy`, `npx prisma db seed`, `npm run test:e2e`.
+15. [x] Versionar Plan 6 despues de ejecutar el gate final con PostgreSQL desechable.
 
 ## Commits Relevantes
 
 ```text
+02f7b03 feat: complete e2e deployment hardening
+2f0138b docs: mark dashboard customer plan complete
+d25df6a feat: complete responsive owner navigation
+f821055 feat: add customer management screens
+d5633d9 feat: add cached customer list and detail queries
+42bc34f feat: add responsive owner dashboard
+5d006c1 feat: add owner dashboard metrics
+616e908 feat: add auditable stamps qr and scanning
+07b75cd feat: add customer otp registration and digital card
+a5d619f feat: add business onboarding and settings
 066f169 localize owner auth errors
-06a5e39 feat: add owner registration and login screens
-9d7eb67 feat: add owner password authentication
-7ca2a18 fix: tighten instagram profile validation
-ac52466 feat: model owners businesses and loyalty programs
-5bb6bef fix: localize landing preview and test shell
-d9029ed fix: modernize prisma health foundation
-8fb7045 fix: defer locale hydration sync
-288b83d feat: add responsive landing and application shell
 ```
 
 ## Referencias Principales
