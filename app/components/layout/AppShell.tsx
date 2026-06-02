@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 type AppShellProps = {
   brand: ReactNode;
@@ -8,16 +8,27 @@ type AppShellProps = {
 };
 
 export function AppShell({ brand, navigation, children, logout }: AppShellProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-950">
       <header className="border-b border-slate-200 bg-white lg:hidden">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4">
           {brand}
-          {logout}
+          <button
+            aria-expanded={menuOpen}
+            aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
+            className="rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold"
+            onClick={() => setMenuOpen((open) => !open)}
+            type="button"
+          >
+            Menú
+          </button>
         </div>
-        <nav className="overflow-x-auto border-t border-slate-100 px-5 py-3">
-          {navigation}
-        </nav>
+        <div className={`${menuOpen ? "block" : "hidden"} border-t border-slate-100 px-5 py-4`}>
+          <nav>{navigation}</nav>
+          {logout ? <div className="mt-4">{logout}</div> : null}
+        </div>
       </header>
 
       <div className="mx-auto flex min-h-screen max-w-7xl">

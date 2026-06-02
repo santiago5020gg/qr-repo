@@ -74,11 +74,18 @@ export function StampEditorContainer({ membership }: StampEditorContainerProps) 
         rollbackOnError: true,
       });
       await mutateGlobal(
-        (key) => typeof key === "string" && (
-          key === "/api/owner/dashboard"
-          || key.startsWith("/api/owner/customers")
-          || key.startsWith("/api/customer/membership/")
-        ),
+        (key) => {
+          const resource = typeof key === "string"
+            ? key
+            : Array.isArray(key) && typeof key[0] === "string"
+              ? key[0]
+              : undefined;
+          return Boolean(resource && (
+            resource === "/api/owner/dashboard"
+            || resource.startsWith("/api/owner/customers")
+            || resource.startsWith("/api/customer/membership/")
+          ));
+        },
         undefined,
         { revalidate: true },
       );

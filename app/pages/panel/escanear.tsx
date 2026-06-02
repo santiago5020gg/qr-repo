@@ -1,11 +1,10 @@
 import { ScannerContainer } from "@/containers/scanner/ScannerContainer";
+import { OwnerShellContainer } from "@/containers/layout/OwnerShellContainer";
 
 export default function ScannerPage() {
   return (
-    <main className="min-h-screen bg-slate-50 px-5 py-10 sm:px-8">
-      <div className="mx-auto max-w-3xl">
-        <ScannerContainer />
-      </div>
-    </main>
+    <OwnerShellContainer>
+      <div className="mx-auto max-w-3xl"><ScannerContainer /></div>
+    </OwnerShellContainer>
   );
 }
