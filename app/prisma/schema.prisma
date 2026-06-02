@@ -14,6 +14,7 @@ model Owner {
   locale       String         @default("es")
   sessions     OwnerSession[]
   business     Business?
+  stampEvents  StampEvent[]
   createdAt    DateTime       @default(now())
 }
 
@@ -72,8 +73,44 @@ model Membership {
   qrToken    String   @unique
   customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
   business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  cycles     StampCycle[]
 
   @@unique([customerId, businessId])
+}
+
+enum StampEventType {
+  ADD
+  REMOVE
+}
+
+model StampCycle {
+  id           String       @id @default(cuid())
+  membershipId String
+  sequence     Int
+  completedAt  DateTime?
+  membership   Membership   @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+  events       StampEvent[]
+  reward       RewardEvent?
+
+  @@unique([membershipId, sequence])
+}
+
+model StampEvent {
+  id        String         @id @default(cuid())
+  cycleId   String
+  type      StampEventType
+  ownerId   String
+  createdAt DateTime       @default(now())
+  cycle     StampCycle     @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+  owner     Owner          @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+}
+
+model RewardEvent {
+  id          String     @id @default(cuid())
+  cycleId     String     @unique
+  rewardText  String
+  deliveredAt DateTime   @default(now())
+  cycle       StampCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
 }
 
 model CustomerSession {

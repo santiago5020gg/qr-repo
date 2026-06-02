@@ -35,7 +35,12 @@ export function DigitalStampCard(props: DigitalStampCardProps) {
       </div>
       <div className="mt-7 grid justify-items-center gap-3 rounded-2xl bg-slate-50 p-5">
         <h2 className="font-bold">{spanish ? "Tu QR personal" : "Your personal QR"}</h2>
-        <QRCodeSVG size={180} value={props.qrValue} />
+        <QRCodeSVG
+          imageSettings={props.logoUrl ? { excavate: true, height: 32, src: props.logoUrl, width: 32 } : undefined}
+          level="H"
+          size={180}
+          value={props.qrValue}
+        />
         <p className="break-all text-center text-xs text-slate-500">{props.qrValue}</p>
       </div>
       <div className="mt-7">

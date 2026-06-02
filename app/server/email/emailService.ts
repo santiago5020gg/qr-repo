@@ -1,7 +1,11 @@
 import { Resend } from "resend";
 
 import type { PrismaClient } from "@/generated/prisma/client";
-import { otpEmailTemplate } from "@/server/email/templates";
+import {
+  otpEmailTemplate,
+  rewardCompletedEmailTemplate,
+  stampAddedEmailTemplate,
+} from "@/server/email/templates";
 
 type EmailPrisma = Pick<PrismaClient, "notification">;
 
@@ -31,11 +35,12 @@ export function createEmailClient() {
   return new Resend(process.env.RESEND_API_KEY);
 }
 
-export async function sendOtpEmail(
+async function sendEmail(
   prisma: EmailPrisma,
   emailClient: EmailClient,
   customer: EmailCustomer,
-  code: string,
+  type: "OTP" | "REWARD_COMPLETED" | "STAMP_ADDED",
+  template: { html: string; subject: string },
 ) {
   const notification = await prisma.notification.create({
     data: {
@@ -43,13 +48,8 @@ export async function sendOtpEmail(
       locale: customer.locale,
       recipient: customer.email,
       status: "PENDING",
-      type: "OTP",
+      type,
     },
-  });
-  const template = otpEmailTemplate({
-    code,
-    fullName: customer.fullName,
-    locale: customer.locale,
   });
 
   try {
@@ -73,4 +73,37 @@ export async function sendOtpEmail(
     });
     throw error;
   }
+}
+
+export async function sendOtpEmail(
+  prisma: EmailPrisma,
+  emailClient: EmailClient,
+  customer: EmailCustomer,
+  code: string,
+) {
+  return sendEmail(prisma, emailClient, customer, "OTP", otpEmailTemplate({
+    code,
+    fullName: customer.fullName,
+    locale: customer.locale,
+  }));
+}
+
+export async function sendStampAddedEmail(
+  prisma: EmailPrisma,
+  emailClient: EmailClient,
+  customer: EmailCustomer,
+) {
+  return sendEmail(prisma, emailClient, customer, "STAMP_ADDED", stampAddedEmailTemplate(customer));
+}
+
+export async function sendRewardCompletedEmail(
+  prisma: EmailPrisma,
+  emailClient: EmailClient,
+  customer: EmailCustomer,
+  rewardText: string,
+) {
+  return sendEmail(prisma, emailClient, customer, "REWARD_COMPLETED", rewardCompletedEmailTemplate({
+    ...customer,
+    rewardText,
+  }));
 }

@@ -14,7 +14,7 @@ const { prisma, resend } = vi.hoisted(() => ({
   },
 }));
 
-import { sendOtpEmail } from "@/server/email/emailService";
+import { sendOtpEmail, sendStampAddedEmail } from "@/server/email/emailService";
 
 const customer = {
   email: "client@example.com",
@@ -64,6 +64,24 @@ describe("email service", () => {
     expect(prisma.notification.update).toHaveBeenCalledWith({
       where: { id: "notification_1" },
       data: { status: "SENT" },
+    });
+  });
+
+  it("records a failed stamp email without hiding the provider error", async () => {
+    resend.emails.send.mockRejectedValue(new Error("provider unavailable"));
+
+    await expect(
+      sendStampAddedEmail(prisma as never, resend as never, customer),
+    ).rejects.toThrow("provider unavailable");
+    expect(prisma.notification.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ status: "PENDING", type: "STAMP_ADDED" }),
+    });
+    expect(prisma.notification.update).toHaveBeenCalledWith({
+      where: { id: "notification_1" },
+      data: {
+        error: "provider unavailable",
+        status: "FAILED",
+      },
     });
   });
 });

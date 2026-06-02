@@ -58,10 +58,10 @@ Resultado:
 
 | Gate | Estado | Detalle |
 | --- | --- | --- |
-| `npm test` | Pasa | `98` tests pasan. |
+| `npm test` | Pasa | `107` tests pasan. |
 | `npm run lint` | Pasa | Sin errores. |
 | `npm run typecheck` | Pasa | Sin errores. |
-| `npm run build` | Pasa | Build de produccion completo con rutas de negocio y cliente. |
+| `npm run build` | Pasa | Build de produccion completo con rutas de negocio, cliente, QR y escaneo. |
 
 ## Implementado Y Versionado
 
@@ -180,19 +180,28 @@ Validacion del bloque:
 - [x] Confirmar build de rutas `/unirme/[token]`, `/cliente/verificar`, `/cliente/tarjeta/[token]` y APIs de cliente.
 - [x] Mantener fuera de alcance modelos y reglas de sellos de Plan 4.
 
-## Pendiente Por Implementar
-
 ### Plan 4: Sellos, QR Y Escaneo
 
-- [ ] Modelos `StampCycle`, `StampEvent`, `RewardEvent`.
-- [ ] Reglas atomicas para agregar y retirar sellos.
-- [ ] Reinicio automatico del ciclo al completar premio.
-- [ ] Emails de sello y premio.
-- [ ] QR publico de negocio descargable.
-- [ ] QR personal del cliente.
-- [ ] Scanner por camara.
-- [ ] Busqueda manual de respaldo.
-- [ ] Editor optimista de sellos con confirmacion al retirar.
+- [x] Modelos `StampCycle`, `StampEvent`, `RewardEvent`.
+- [x] Migracion SQL offline `20260602010000_stamp_cycles_rewards`.
+- [x] Reglas atomicas para agregar y retirar sellos con transaccion serializable.
+- [x] Reinicio automatico del ciclo al completar premio.
+- [x] Emails bilingues de sello y premio con persistencia de fallos.
+- [x] QR publico de negocio descargable como PNG.
+- [x] QR personal del cliente hacia escaneo del dueno.
+- [x] Scanner por camara con inicio explicito.
+- [x] Busqueda manual de respaldo por nombre, telefono o correo.
+- [x] Editor optimista de sellos con rollback y confirmacion al retirar.
+
+Validacion del bloque:
+
+- [x] Ejecutar pruebas focalizadas de sellos, email, QR, scanner y editor.
+- [x] Ejecutar `npm test`: `107` tests pasan.
+- [x] Ejecutar `npm run lint`, `npm run typecheck`, `npm run build`.
+- [x] Confirmar build de rutas `/panel/mi-qr`, `/panel/escanear`, `/api/owner/memberships/lookup` y `/api/owner/memberships/[id]/stamps`.
+- [x] Mantener fuera de alcance dashboard, listado de clientes, E2E y despliegue de Plan 5 y Plan 6.
+
+## Pendiente Por Implementar
 
 ### Plan 5: Dashboard Y Clientes
 
@@ -229,7 +238,8 @@ Orden recomendado:
 8. [x] Crear commit unico para onboarding y ajustes.
 9. [ ] Configurar PostgreSQL real y ejecutar `npx prisma migrate deploy`. Bloqueado hasta recibir `DATABASE_URL`.
 10. [x] Completar Plan 3: cliente, OTP y tarjeta digital.
-11. [ ] Continuar Plan 4 en adelante. Fuera del alcance solicitado.
+11. [x] Completar Plan 4: sellos, QR y escaneo.
+12. [ ] Continuar Plan 5 y Plan 6. Fuera del alcance solicitado.
 
 ## Commits Relevantes
 

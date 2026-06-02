@@ -5,6 +5,8 @@ import {
   requireCustomerSession,
 } from "@/server/customer/customerSession";
 import { getPrisma } from "@/server/db";
+import { buildMembershipQrUrl } from "@/lib/qr";
+import { getMembershipProgress } from "@/server/stamps/stampService";
 
 export default async function handler(
   request: NextApiRequest,
@@ -31,6 +33,7 @@ export default async function handler(
     },
     select: {
       qrToken: true,
+      id: true,
       business: {
         select: {
           logoUrl: true,
@@ -49,14 +52,15 @@ export default async function handler(
   if (!membership || !membership.business.loyaltyProgram) {
     return response.status(404).json({ message: "Tarjeta no encontrada" });
   }
+  const progress = await getMembershipProgress(prisma, membership.id);
 
   return response.status(200).json({
-    activity: [],
+    activity: progress.activity,
     businessName: membership.business.name,
-    currentStamps: 0,
+    currentStamps: progress.currentStamps,
     logoUrl: membership.business.logoUrl,
     primaryColor: membership.business.primaryColor,
-    qrValue: membership.qrToken,
+    qrValue: buildMembershipQrUrl(membership.qrToken),
     requiredStamps: membership.business.loyaltyProgram.requiredStamps,
     rewardText: membership.business.loyaltyProgram.rewardText,
   });

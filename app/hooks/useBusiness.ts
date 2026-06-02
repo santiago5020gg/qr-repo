@@ -12,6 +12,7 @@ export type Business = {
   phoneCountryCode: string;
   phoneNumber: string;
   primaryColor: string;
+  registrationToken: string;
   loyaltyProgram: {
     requiredStamps: number;
     rewardText: string;
