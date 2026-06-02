@@ -48,4 +48,21 @@ describe("business schemas", () => {
     expect(parsed.instagram).toBe("cafe.pa");
   });
 
+  it("accepts local development logo urls", () => {
+    const parsed = businessCreateSchema.parse({
+      address: "Street 1",
+      contactEmail: "owner@example.com",
+      instagram: "@cafe.pa",
+      logoUrl: "/local-uploads/business-logos/owner_1/logo.png",
+      name: "Cafe",
+      phoneCountryCode: "+57",
+      phoneNumber: "3001234567",
+      primaryColor: "#111111",
+      requiredStamps: 8,
+      rewardText: "Gratis",
+    });
+
+    expect(parsed.logoUrl).toBe("/local-uploads/business-logos/owner_1/logo.png");
+  });
+
 });

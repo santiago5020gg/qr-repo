@@ -19,11 +19,16 @@ const instagramSchema = z
     }
   });
 
+const logoUrlSchema = z.string().trim().refine(
+  (value) => value.startsWith("/local-uploads/") || z.url().safeParse(value).success,
+  "URL de logo no válida",
+);
+
 const businessBaseSchema = z.object({
   address: z.string().trim().min(1),
   contactEmail: z.string().trim().email().transform((value) => value.toLowerCase()),
   instagram: instagramSchema,
-  logoUrl: z.string().trim().url().nullable().optional(),
+  logoUrl: logoUrlSchema.nullable().optional(),
   name: z.string().trim().min(1),
   phoneCountryCode: z.string().trim().min(1),
   phoneNumber: z.string().trim().min(1),
