@@ -71,6 +71,7 @@ model Membership {
   customerId String
   businessId String
   qrToken    String   @unique
+  createdAt  DateTime @default(now())
   customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
   business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
   cycles     StampCycle[]

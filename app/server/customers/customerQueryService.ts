@@ -1,0 +1,222 @@
+import type { Prisma, PrismaClient } from "@/generated/prisma/client";
+
+const PAGE_SIZE = 20;
+
+type CustomerCycle = {
+  completedAt: Date | null;
+  events: Array<{
+    createdAt: Date;
+    id?: string;
+    type: "ADD" | "REMOVE";
+  }>;
+  reward?: {
+    deliveredAt: Date;
+    id: string;
+  } | null;
+};
+
+export type CustomerListItem = {
+  birthDate: string;
+  currentStamps: number;
+  email: string;
+  fullName: string;
+  lastVisitAt: string | null;
+  membershipId: string;
+  phone: string;
+  requiredStamps: number;
+  totalVisits: number;
+};
+
+export type CustomerDetail = CustomerListItem & {
+  activity: Array<{
+    id: string;
+    occurredAt: string;
+    type: "STAMP_ADDED" | "STAMP_REMOVED" | "REWARD_DELIVERED";
+  }>;
+};
+
+type ListCustomersInput = {
+  businessId: string;
+  month: string;
+  page: number;
+  query: string;
+};
+
+function countActiveStamps(cycles: CustomerCycle[]) {
+  const activeCycle = cycles.find((cycle) => !cycle.completedAt);
+  return activeCycle?.events.reduce(
+    (count, event) => count + (event.type === "ADD" ? 1 : -1),
+    0,
+  ) ?? 0;
+}
+
+function getAddedEvents(cycles: CustomerCycle[]) {
+  return cycles.flatMap((cycle) => cycle.events)
+    .filter((event) => event.type === "ADD");
+}
+
+function toListItem(
+  membership: {
+    customer: {
+      birthDate: Date;
+      email: string;
+      fullName: string;
+      phoneCountryCode: string;
+      phoneNumber: string;
+    };
+    cycles: CustomerCycle[];
+    id: string;
+  },
+  requiredStamps: number,
+): CustomerListItem {
+  const addedEvents = getAddedEvents(membership.cycles);
+  const lastVisit = addedEvents.sort(
+    (left, right) => right.createdAt.getTime() - left.createdAt.getTime(),
+  )[0];
+
+  return {
+    birthDate: membership.customer.birthDate.toISOString().slice(0, 10),
+    currentStamps: countActiveStamps(membership.cycles),
+    email: membership.customer.email,
+    fullName: membership.customer.fullName,
+    lastVisitAt: lastVisit?.createdAt.toISOString() ?? null,
+    membershipId: membership.id,
+    phone: `${membership.customer.phoneCountryCode} ${membership.customer.phoneNumber}`,
+    requiredStamps,
+    totalVisits: addedEvents.length,
+  };
+}
+
+function getRegistrationRange(month: string) {
+  if (!/^\d{4}-\d{2}$/.test(month)) return undefined;
+  const [year, monthNumber] = month.split("-").map(Number);
+  return {
+    gte: new Date(Date.UTC(year, monthNumber - 1, 1)),
+    lt: new Date(Date.UTC(year, monthNumber, 1)),
+  };
+}
+
+function getCustomerFilter(query: string) {
+  const trimmed = query.trim();
+  if (!trimmed) return undefined;
+  const phone = trimmed.replace(/\D/g, "");
+  return {
+    OR: [
+      { fullName: { contains: trimmed, mode: "insensitive" as const } },
+      { email: { contains: trimmed, mode: "insensitive" as const } },
+      ...(phone ? [{ phoneNumber: { contains: phone } }] : []),
+    ],
+  };
+}
+
+export async function listCustomers(
+  prisma: PrismaClient,
+  { businessId, month, page, query }: ListCustomersInput,
+) {
+  const where: Prisma.MembershipWhereInput = {
+    businessId,
+    ...(getRegistrationRange(month) ? { createdAt: getRegistrationRange(month) } : {}),
+    ...(getCustomerFilter(query) ? { customer: getCustomerFilter(query) } : {}),
+  };
+  const [requiredProgram, total, memberships] = await Promise.all([
+    prisma.loyaltyProgram.findUnique({
+      where: { businessId },
+      select: { requiredStamps: true },
+    }),
+    prisma.membership.count({ where }),
+    prisma.membership.findMany({
+      orderBy: { createdAt: "desc" },
+      skip: (page - 1) * PAGE_SIZE,
+      take: PAGE_SIZE,
+      where,
+      select: {
+        customer: {
+          select: {
+            birthDate: true,
+            email: true,
+            fullName: true,
+            phoneCountryCode: true,
+            phoneNumber: true,
+          },
+        },
+        cycles: {
+          select: {
+            completedAt: true,
+            events: {
+              select: { createdAt: true, type: true },
+            },
+          },
+        },
+        id: true,
+      },
+    }),
+  ]);
+  const requiredStamps = requiredProgram?.requiredStamps ?? 0;
+
+  return {
+    items: memberships.map((membership) => toListItem(membership, requiredStamps)),
+    page,
+    pageSize: PAGE_SIZE,
+    total,
+  };
+}
+
+export async function getCustomerDetail(
+  prisma: PrismaClient,
+  businessId: string,
+  membershipId: string,
+): Promise<CustomerDetail | null> {
+  const [program, membership] = await Promise.all([
+    prisma.loyaltyProgram.findUnique({
+      where: { businessId },
+      select: { requiredStamps: true },
+    }),
+    prisma.membership.findFirst({
+      where: { businessId, id: membershipId },
+      select: {
+        customer: {
+          select: {
+            birthDate: true,
+            email: true,
+            fullName: true,
+            phoneCountryCode: true,
+            phoneNumber: true,
+          },
+        },
+        cycles: {
+          select: {
+            completedAt: true,
+            events: {
+              select: { createdAt: true, id: true, type: true },
+            },
+            reward: {
+              select: { deliveredAt: true, id: true },
+            },
+          },
+        },
+        id: true,
+      },
+    }),
+  ]);
+  if (!membership) return null;
+
+  const activity = membership.cycles.flatMap((cycle) => [
+    ...cycle.events.map((event) => ({
+      id: event.id,
+      occurredAt: event.createdAt.toISOString(),
+      type: event.type === "ADD" ? "STAMP_ADDED" as const : "STAMP_REMOVED" as const,
+    })),
+    ...(cycle.reward
+      ? [{
+          id: cycle.reward.id,
+          occurredAt: cycle.reward.deliveredAt.toISOString(),
+          type: "REWARD_DELIVERED" as const,
+        }]
+      : []),
+  ]).sort((left, right) => right.occurredAt.localeCompare(left.occurredAt));
+
+  return {
+    ...toListItem(membership, program?.requiredStamps ?? 0),
+    activity,
+  };
+}
