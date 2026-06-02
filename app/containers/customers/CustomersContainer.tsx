@@ -1,0 +1,47 @@
+import { useEffect, useState } from "react";
+
+import { CustomersPage } from "@/components/customers/CustomersPage";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { LoadingState } from "@/components/ui/LoadingState";
+import { CustomerDetailContainer } from "@/containers/customers/CustomerDetailContainer";
+import { useCustomers } from "@/hooks/useCustomers";
+import { useLocale } from "@/hooks/useLocale";
+
+export function CustomersContainer() {
+  const { locale } = useLocale();
+  const [queryInput, setQueryInput] = useState("");
+  const [query, setQuery] = useState("");
+  const [month, setMonth] = useState("all");
+  const [page, setPage] = useState(1);
+  const [selectedId, setSelectedId] = useState<string>();
+  const { data, error, isLoading } = useCustomers({ month, page, query });
+
+  useEffect(() => {
+    const timeout = window.setTimeout(() => {
+      setQuery(queryInput.trim());
+      setPage(1);
+    }, 250);
+    return () => window.clearTimeout(timeout);
+  }, [queryInput]);
+
+  if (isLoading) return <LoadingState message={locale === "es" ? "Cargando clientes..." : "Loading customers..."} />;
+  if (error || !data) return <ErrorState message={locale === "es" ? "No se pudieron cargar los clientes." : "Could not load customers."} />;
+
+  return (
+    <>
+      <CustomersPage
+        items={data.items}
+        locale={locale}
+        month={month}
+        onMonthChange={(value) => { setMonth(value); setPage(1); }}
+        onPageChange={setPage}
+        onQueryChange={setQueryInput}
+        onSelect={setSelectedId}
+        page={data.page}
+        query={queryInput}
+        total={data.total}
+      />
+      {selectedId ? <CustomerDetailContainer membershipId={selectedId} onClose={() => setSelectedId(undefined)} /> : null}
+    </>
+  );
+}
