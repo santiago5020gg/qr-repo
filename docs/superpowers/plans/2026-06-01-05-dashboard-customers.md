@@ -41,7 +41,7 @@ pages/panel/clientes.tsx                     customers route
 - Create: `hooks/useDashboard.ts`
 - Test: `tests/server/dashboard/dashboardService.test.ts`
 
-- [ ] **Step 1: Write failing metric test**
+- [x] **Step 1: Write failing metric test**
 
 ```ts
 it("counts customers, today visits, weekly visits, stamps and rewards", async () => {
@@ -56,11 +56,11 @@ it("counts customers, today visits, weekly visits, stamps and rewards", async ()
 });
 ```
 
-- [ ] **Step 2: Implement query**
+- [x] **Step 2: Implement query**
 
 Count unique memberships, `ADD` events today, `ADD` events from Monday through now, all `ADD` events, and delivered rewards. Scope every query to the authenticated business.
 
-- [ ] **Step 3: Verify and commit**
+- [x] **Step 3: Verify and commit**
 
 ```powershell
 npm test -- tests/server/dashboard
@@ -79,7 +79,7 @@ git commit -m "feat: add owner dashboard metrics"
 - Create: `pages/panel/index.tsx`
 - Test: `tests/components/dashboard/DashboardPage.test.tsx`
 
-- [ ] **Step 1: Write failing dashboard test**
+- [x] **Step 1: Write failing dashboard test**
 
 ```tsx
 it("renders dashboard metrics and shortcuts", () => {
@@ -90,11 +90,11 @@ it("renders dashboard metrics and shortcuts", () => {
 });
 ```
 
-- [ ] **Step 2: Implement responsive dashboard**
+- [x] **Step 2: Implement responsive dashboard**
 
 Follow the reference layout: metric cards, quick actions, and loyalty rule card. Use the configured business color for accents while retaining accessible text contrast.
 
-- [ ] **Step 3: Verify and commit**
+- [x] **Step 3: Verify and commit**
 
 ```powershell
 npm test -- tests/components/dashboard
@@ -113,7 +113,7 @@ git commit -m "feat: add responsive owner dashboard"
 - Create: `hooks/useCustomerDetail.ts`
 - Test: `tests/server/customers/customerQueryService.test.ts`
 
-- [ ] **Step 1: Write failing search test**
+- [x] **Step 1: Write failing search test**
 
 ```ts
 it("filters customers by normalized phone, email or name", async () => {
@@ -127,7 +127,7 @@ it("filters customers by normalized phone, email or name", async () => {
 });
 ```
 
-- [ ] **Step 2: Implement list and detail**
+- [x] **Step 2: Implement list and detail**
 
 Return paginated list items:
 
@@ -147,7 +147,7 @@ type CustomerListItem = {
 
 Filter by query and optional registration month. Detail additionally includes active-cycle progress and recent immutable events.
 
-- [ ] **Step 3: Implement stable SWR keys**
+- [x] **Step 3: Implement stable SWR keys**
 
 Use:
 
@@ -158,7 +158,7 @@ Use:
 
 Serialize list parameters consistently before fetching.
 
-- [ ] **Step 4: Verify and commit**
+- [x] **Step 4: Verify and commit**
 
 ```powershell
 npm test -- tests/server/customers
@@ -180,7 +180,7 @@ git commit -m "feat: add cached customer list and detail queries"
 - Create: `pages/panel/clientes.tsx`
 - Test: `tests/components/customers/CustomersPage.test.tsx`
 
-- [ ] **Step 1: Write failing list test**
+- [x] **Step 1: Write failing list test**
 
 ```tsx
 it("renders filters and opens a customer detail", async () => {
@@ -191,15 +191,15 @@ it("renders filters and opens a customer detail", async () => {
 });
 ```
 
-- [ ] **Step 2: Implement list**
+- [x] **Step 2: Implement list**
 
 Use a desktop table matching the reference and stacked mobile cards below tablet width. Show name, phone, stamps, visits, birthday, and last visit. Debounce search input by 250 ms in the container and preserve filter parameters in the SWR key.
 
-- [ ] **Step 3: Implement detail dialog**
+- [x] **Step 3: Implement detail dialog**
 
 Show customer contact data, progress, visits, last visit, recent activity, and the reusable `StampEditorContainer`.
 
-- [ ] **Step 4: Verify and commit**
+- [x] **Step 4: Verify and commit**
 
 ```powershell
 npm test -- tests/components/customers
@@ -217,7 +217,7 @@ git commit -m "feat: add customer management screens"
 - Create: `containers/layout/OwnerShellContainer.tsx`
 - Test: `tests/components/layout/AppShell.test.tsx`
 
-- [ ] **Step 1: Write failing mobile-navigation test**
+- [x] **Step 1: Write failing mobile-navigation test**
 
 ```tsx
 it("shows compact owner navigation on small screens", () => {
@@ -226,13 +226,13 @@ it("shows compact owner navigation on small screens", () => {
 });
 ```
 
-- [ ] **Step 2: Implement owner shell**
+- [x] **Step 2: Implement owner shell**
 
 Add business name, active route styles, desktop sidebar, mobile drawer, locale switcher, and logout action. Use the shell for dashboard, QR, scanner, customers, and settings routes.
 
 `OwnerShellContainer` must call `/api/auth/owner/me`, redirect anonymous visitors to `/ingresar`, and redirect authenticated owners without a configured business to `/configurar-negocio`.
 
-- [ ] **Step 3: Verify and commit**
+- [x] **Step 3: Verify and commit**
 
 ```powershell
 npm test -- tests/components/layout

@@ -58,10 +58,10 @@ Resultado:
 
 | Gate | Estado | Detalle |
 | --- | --- | --- |
-| `npm test` | Pasa | `107` tests pasan. |
+| `npm test` | Pasa | `113` tests pasan. |
 | `npm run lint` | Pasa | Sin errores. |
 | `npm run typecheck` | Pasa | Sin errores. |
-| `npm run build` | Pasa | Build de produccion completo con rutas de negocio, cliente, QR y escaneo. |
+| `npm run build` | Pasa | Build de produccion completo con rutas de negocio, cliente, QR, escaneo, dashboard y gestion de clientes. |
 
 ## Implementado Y Versionado
 
@@ -205,12 +205,20 @@ Validacion del bloque:
 
 ### Plan 5: Dashboard Y Clientes
 
-- [ ] Metricas del dashboard.
-- [ ] UI dashboard responsive.
-- [ ] Listado cacheado de clientes.
-- [ ] Busqueda, filtros y paginacion.
-- [ ] Detalle de cliente con historial.
-- [ ] Navegacion protegida completa del dueno.
+- [x] Metricas del dashboard.
+- [x] UI dashboard responsive.
+- [x] Listado cacheado de clientes.
+- [x] Busqueda, filtros y paginacion.
+- [x] Detalle de cliente con historial.
+- [x] Navegacion protegida completa del dueno.
+
+Validacion del bloque:
+
+- [x] Agregar `Membership.createdAt` y migracion SQL offline `20260602020000_membership_created_at` para filtrar altas por mes.
+- [x] Implementar claves SWR estables para listado y detalle.
+- [x] Revalidar dashboard, listado y detalle tras mutaciones de sellos con claves string o tupla.
+- [x] Ejecutar pruebas focalizadas, `npm run lint`, `npm run typecheck` y `npm run build`.
+- [x] Mantener fuera de alcance E2E y despliegue de Plan 6.
 
 ### Plan 6: E2E Y Despliegue
 
@@ -239,7 +247,8 @@ Orden recomendado:
 9. [ ] Configurar PostgreSQL real y ejecutar `npx prisma migrate deploy`. Bloqueado hasta recibir `DATABASE_URL`.
 10. [x] Completar Plan 3: cliente, OTP y tarjeta digital.
 11. [x] Completar Plan 4: sellos, QR y escaneo.
-12. [ ] Continuar Plan 5 y Plan 6. Fuera del alcance solicitado.
+12. [x] Completar Plan 5: dashboard y clientes.
+13. [ ] Continuar Plan 6: E2E y despliegue. Fuera del alcance solicitado.
 
 ## Commits Relevantes
 
