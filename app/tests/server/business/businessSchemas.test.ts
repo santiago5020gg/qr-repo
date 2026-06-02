@@ -47,4 +47,5 @@ describe("business schemas", () => {
 
     expect(parsed.instagram).toBe("cafe.pa");
   });
+
 });

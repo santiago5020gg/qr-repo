@@ -4,9 +4,13 @@ Next.js Pages Router application for digital loyalty programs.
 
 ## Getting Started
 
-First, run the development server:
+Install dependencies, configure a local PostgreSQL database, apply migrations,
+and start the development server:
 
 ```bash
+npm install
+npx prisma migrate deploy
+npx prisma db seed
 npm run dev
 ```
 
@@ -23,13 +27,27 @@ npm run typecheck
 npm run build
 ```
 
+Browser verification requires a disposable PostgreSQL database:
+
+```bash
+npx playwright install chromium
+npm run test:e2e
+```
+
+`npm run test:e2e` applies tracked migrations and loads deterministic fixtures
+before starting Playwright. Enable `E2E_MAILBOX_ENABLED=true` only for this
+disposable local verification environment.
+
 ## Dependency Audit
 
-`npm audit` currently reports two moderate upstream advisory chains in the
-latest published `next` and `prisma` releases. The available automatic fixes
-downgrade major versions and must not be applied with `npm audit fix --force`.
-Recheck the audit when dependencies are updated and before deployment.
+`npm audit` currently reports moderate upstream advisory chains. The available
+automatic fixes may include breaking dependency changes and must not be applied
+with `npm audit fix --force` without review. Recheck the audit when dependencies
+are updated and before deployment.
 
 ## Deploy on Vercel
 
 Use `app/` as the Vercel Root Directory.
+
+See [`docs/deployment.md`](docs/deployment.md) for environment variables,
+migrations, the disposable release gate, and post-deploy smoke checks.

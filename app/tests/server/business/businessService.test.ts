@@ -129,6 +129,28 @@ describe("business service", () => {
     );
   });
 
+  it("creates a business from an already validated instagram handle", async () => {
+    prisma.business.create.mockResolvedValueOnce({ id: "business_1" });
+
+    await createBusiness(prisma as never, "owner_1", {
+      address: "Street 1",
+      contactEmail: "owner@example.com",
+      instagram: "cafe.pa",
+      name: "Cafe",
+      phoneCountryCode: "+57",
+      phoneNumber: "3001234567",
+      primaryColor: "#111111",
+      requiredStamps: 8,
+      rewardText: "Gratis",
+    });
+
+    expect(prisma.business.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ instagram: "cafe.pa" }),
+      }),
+    );
+  });
+
   it("loads the business for an owner including the loyalty program", async () => {
     prisma.business.findUnique.mockResolvedValueOnce(null);
 

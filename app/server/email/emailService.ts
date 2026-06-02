@@ -27,11 +27,36 @@ type EmailClient = {
   };
 };
 
+const globalForMailbox = globalThis as typeof globalThis & {
+  loyaltyTestMailbox?: Map<string, string>;
+};
+const testMailbox = globalForMailbox.loyaltyTestMailbox ??= new Map<string, string>();
+
+export function isTestMailboxEnabled() {
+  return process.env.E2E_MAILBOX_ENABLED === "true"
+    && process.env.NODE_ENV !== "production";
+}
+
+export function clearTestMailbox() {
+  testMailbox.clear();
+}
+
+export function readLatestOtp(email: string) {
+  return testMailbox.get(email.trim().toLowerCase()) ?? null;
+}
+
 function getEmailFrom() {
   return process.env.EMAIL_FROM ?? "Loyalty App <no-reply@example.com>";
 }
 
 export function createEmailClient() {
+  if (isTestMailboxEnabled()) {
+    return {
+      emails: {
+        send: async () => undefined,
+      },
+    };
+  }
   return new Resend(process.env.RESEND_API_KEY);
 }
 
@@ -53,12 +78,14 @@ async function sendEmail(
   });
 
   try {
-    await emailClient.emails.send({
-      from: getEmailFrom(),
-      html: template.html,
-      subject: template.subject,
-      to: customer.email,
-    });
+    if (!isTestMailboxEnabled()) {
+      await emailClient.emails.send({
+        from: getEmailFrom(),
+        html: template.html,
+        subject: template.subject,
+        to: customer.email,
+      });
+    }
     await prisma.notification.update({
       where: { id: notification.id },
       data: { status: "SENT" },
@@ -81,6 +108,9 @@ export async function sendOtpEmail(
   customer: EmailCustomer,
   code: string,
 ) {
+  if (isTestMailboxEnabled()) {
+    testMailbox.set(customer.email.trim().toLowerCase(), code);
+  }
   return sendEmail(prisma, emailClient, customer, "OTP", otpEmailTemplate({
     code,
     fullName: customer.fullName,

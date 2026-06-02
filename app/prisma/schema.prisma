@@ -143,3 +143,11 @@ model Notification {
   createdAt  DateTime @default(now())
   customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
 }
+
+model RateLimitBucket {
+  id           String   @id @default(cuid())
+  key          String   @unique
+  count        Int
+  windowEndsAt DateTime
+  updatedAt    DateTime @updatedAt
+}

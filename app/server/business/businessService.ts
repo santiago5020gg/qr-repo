@@ -4,8 +4,6 @@ import { put } from "@vercel/blob";
 import type { PrismaClient } from "@/generated/prisma/client";
 
 import {
-  businessCreateSchema,
-  businessUpdateSchema,
   type BusinessCreateInput,
   type BusinessUpdateInput,
 } from "@/server/business/businessSchemas";
@@ -46,25 +44,24 @@ export async function createBusiness(
   ownerId: string,
   input: BusinessCreateInput,
 ) {
-  const data = businessCreateSchema.parse(input);
   const registrationToken = randomBytes(32).toString("base64url");
 
   return prisma.business.create({
     data: {
-      address: data.address,
-      contactEmail: data.contactEmail,
-      instagram: normalizeInstagramForStorage(data.instagram),
-      logoUrl: normalizeLogoUrl(data.logoUrl),
-      name: data.name,
+      address: input.address,
+      contactEmail: input.contactEmail,
+      instagram: normalizeInstagramForStorage(input.instagram),
+      logoUrl: normalizeLogoUrl(input.logoUrl),
+      name: input.name,
       ownerId,
-      phoneCountryCode: data.phoneCountryCode,
-      phoneNumber: data.phoneNumber,
-      primaryColor: data.primaryColor,
+      phoneCountryCode: input.phoneCountryCode,
+      phoneNumber: input.phoneNumber,
+      primaryColor: input.primaryColor,
       registrationToken,
       loyaltyProgram: {
         create: {
-          requiredStamps: data.requiredStamps,
-          rewardText: data.rewardText,
+          requiredStamps: input.requiredStamps,
+          rewardText: input.rewardText,
         },
       },
     },
@@ -79,30 +76,28 @@ export async function updateBusiness(
   ownerId: string,
   input: BusinessUpdateInput,
 ) {
-  const data = businessUpdateSchema.parse(input);
-
   return prisma.business.update({
     where: {
       ownerId,
     },
     data: {
-      address: data.address,
-      contactEmail: data.contactEmail,
-      instagram: normalizeInstagramForStorage(data.instagram),
-      logoUrl: normalizeLogoUrl(data.logoUrl),
-      name: data.name,
-      phoneCountryCode: data.phoneCountryCode,
-      phoneNumber: data.phoneNumber,
-      primaryColor: data.primaryColor,
+      address: input.address,
+      contactEmail: input.contactEmail,
+      instagram: normalizeInstagramForStorage(input.instagram),
+      logoUrl: normalizeLogoUrl(input.logoUrl),
+      name: input.name,
+      phoneCountryCode: input.phoneCountryCode,
+      phoneNumber: input.phoneNumber,
+      primaryColor: input.primaryColor,
       loyaltyProgram: {
         upsert: {
           create: {
-            requiredStamps: data.requiredStamps,
-            rewardText: data.rewardText,
+            requiredStamps: input.requiredStamps,
+            rewardText: input.rewardText,
           },
           update: {
-            requiredStamps: data.requiredStamps,
-            rewardText: data.rewardText,
+            requiredStamps: input.requiredStamps,
+            rewardText: input.rewardText,
           },
         },
       },

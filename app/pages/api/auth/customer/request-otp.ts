@@ -4,6 +4,10 @@ import { z } from "zod";
 import { createEmailClient, sendOtpEmail } from "@/server/email/emailService";
 import { getPrisma } from "@/server/db";
 import { issueOtp, normalizeCustomerEmail } from "@/server/otp/otpService";
+import {
+  consumeAuthRateLimit,
+  getClientIp,
+} from "@/server/security/rateLimit";
 
 const requestSchema = z.object({ email: z.string().trim().email() });
 
@@ -21,8 +25,17 @@ export default async function handler(
   }
 
   const prisma = getPrisma();
+  const email = normalizeCustomerEmail(parsedBody.data.email);
+  const isAllowed = await consumeAuthRateLimit(prisma, {
+    action: "otp",
+    email,
+    ip: getClientIp(request),
+  });
+  if (!isAllowed) {
+    return response.status(429).json({ message: "Too many OTP requests" });
+  }
   const customer = await prisma.customer.findUnique({
-    where: { email: normalizeCustomerEmail(parsedBody.data.email) },
+    where: { email },
   });
   if (!customer) {
     return response.status(404).json({ message: "Cliente no encontrado" });

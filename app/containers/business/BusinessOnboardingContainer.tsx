@@ -48,7 +48,7 @@ export function BusinessOnboardingContainer() {
       if (!response.ok) {
         throw new Error("No se pudo crear el negocio");
       }
-      await router.replace("/panel/ajustes");
+      await router.replace("/panel");
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "No se pudo crear el negocio");
     } finally {

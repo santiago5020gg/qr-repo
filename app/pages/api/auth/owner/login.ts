@@ -8,6 +8,10 @@ import {
   toOwnerAuthResponse,
 } from "@/server/auth/ownerSession";
 import { getPrisma } from "@/server/db";
+import {
+  consumeAuthRateLimit,
+  getClientIp,
+} from "@/server/security/rateLimit";
 
 const loginSchema = z.object({
   email: z.string().trim().email().transform((value) => value.toLowerCase()),
@@ -35,6 +39,14 @@ export default async function handler(
 
   const prisma = getPrisma();
   const { email, password } = parsedBody.data;
+  const isAllowed = await consumeAuthRateLimit(prisma, {
+    action: "login",
+    email,
+    ip: getClientIp(request),
+  });
+  if (!isAllowed) {
+    return response.status(429).json({ message: "Too many login attempts" });
+  }
 
   const owner = await prisma.owner.findUnique({
     where: { email },

@@ -24,7 +24,7 @@ export * as $Enums from './enums'
 export * from "./enums"
 /**
  * ## Prisma Client
- * 
+ *
  * Type-safe database client for TypeScript
  * @example
  * ```
@@ -101,3 +101,8 @@ export type OtpChallenge = Prisma.OtpChallengeModel
  * 
  */
 export type Notification = Prisma.NotificationModel
+/**
+ * Model RateLimitBucket
+ *
+ */
+export type RateLimitBucket = Prisma.RateLimitBucketModel

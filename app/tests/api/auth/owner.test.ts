@@ -1,7 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { getPrisma, prisma, hashPassword, verifyPassword } = vi.hoisted(() => {
+const { getPrisma, prisma, hashPassword, rateLimit, verifyPassword } = vi.hoisted(() => {
   const prisma = {
     owner: {
       create: vi.fn(),
@@ -18,6 +18,10 @@ const { getPrisma, prisma, hashPassword, verifyPassword } = vi.hoisted(() => {
     getPrisma: vi.fn(() => prisma),
     prisma,
     hashPassword: vi.fn(async () => "hashed-password"),
+    rateLimit: {
+      consumeAuthRateLimit: vi.fn(async () => true),
+      getClientIp: vi.fn(() => "127.0.0.1"),
+    },
     verifyPassword: vi.fn(async () => true),
   };
 });
@@ -30,6 +34,8 @@ vi.mock("@/server/auth/password", () => ({
   hashPassword,
   verifyPassword,
 }));
+
+vi.mock("@/server/security/rateLimit", () => rateLimit);
 
 import register from "@/pages/api/auth/owner/register";
 import login from "@/pages/api/auth/owner/login";
@@ -72,6 +78,9 @@ beforeEach(() => {
   prisma.ownerSession.create.mockReset();
   prisma.ownerSession.findFirst.mockReset();
   prisma.ownerSession.deleteMany.mockReset();
+  rateLimit.consumeAuthRateLimit.mockReset();
+  rateLimit.consumeAuthRateLimit.mockResolvedValue(true);
+  rateLimit.getClientIp.mockClear();
 });
 
 afterEach(() => {
@@ -150,6 +159,22 @@ describe("owner auth register", () => {
 });
 
 describe("owner auth login", () => {
+  it("returns 429 when the login rate limit is exhausted", async () => {
+    rateLimit.consumeAuthRateLimit.mockResolvedValueOnce(false);
+    const response = createResponse();
+
+    await login(
+      createRequest("POST", {
+        email: "admin@example.com",
+        password: "wrong-password",
+      }),
+      response,
+    );
+
+    expect(response.status).toHaveBeenCalledWith(429);
+    expect(prisma.owner.findUnique).not.toHaveBeenCalled();
+  });
+
   it("creates a session for valid credentials", async () => {
     prisma.owner.findUnique.mockResolvedValueOnce({
       id: "owner_1",
