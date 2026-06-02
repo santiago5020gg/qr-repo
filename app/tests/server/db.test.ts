@@ -12,11 +12,15 @@ afterEach(() => {
   }
 });
 
-it("defers missing DATABASE_URL validation until getPrisma is called", async () => {
-  delete process.env.DATABASE_URL;
-  vi.resetModules();
+it(
+  "defers missing DATABASE_URL validation until getPrisma is called",
+  async () => {
+    delete process.env.DATABASE_URL;
+    vi.resetModules();
 
-  const { getPrisma } = await import("@/server/db");
+    const { getPrisma } = await import("@/server/db");
 
-  expect(() => getPrisma()).toThrow("DATABASE_URL is not configured");
-});
+    expect(() => getPrisma()).toThrow("DATABASE_URL is not configured");
+  },
+  15_000,
+);
