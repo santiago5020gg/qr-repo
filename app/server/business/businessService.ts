@@ -1,4 +1,6 @@
 import { randomBytes } from "node:crypto";
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
 
 import { put } from "@vercel/blob";
 import type { PrismaClient } from "@/generated/prisma/client";
@@ -113,8 +115,17 @@ export async function uploadBusinessLogo(
   ownerId: string,
 ) {
   const safeFileName = file.name?.replace(/[^a-zA-Z0-9._-]/g, "_") ?? "logo";
-  const path = `business-logos/${ownerId}/${Date.now()}-${safeFileName}`;
-  const blob = await put(path, file, { access: "public" });
+  const blobPath = `business-logos/${ownerId}/${Date.now()}-${safeFileName}`;
+
+  if (process.env.NODE_ENV !== "production" && !process.env.BLOB_READ_WRITE_TOKEN) {
+    const relativePath = path.posix.join("local-uploads", blobPath);
+    const outputPath = path.join(process.cwd(), "public", ...relativePath.split("/"));
+    await mkdir(path.dirname(outputPath), { recursive: true });
+    await writeFile(outputPath, Buffer.from(await file.arrayBuffer()));
+    return `/${relativePath}`;
+  }
+
+  const blob = await put(blobPath, file, { access: "public" });
 
   return blob.url;
 }

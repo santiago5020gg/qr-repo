@@ -1,4 +1,8 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { prisma, put } = vi.hoisted(() => {
   const prisma = {
@@ -26,11 +30,21 @@ import {
   uploadBusinessLogo,
 } from "@/server/business/businessService";
 
+const temporaryDirectories: string[] = [];
+
 beforeEach(() => {
   prisma.business.create.mockReset();
   prisma.business.findUnique.mockReset();
   prisma.business.update.mockReset();
   put.mockReset();
+});
+
+afterEach(async () => {
+  vi.restoreAllMocks();
+  vi.unstubAllEnvs();
+  await Promise.all(temporaryDirectories.splice(0).map((directory) => (
+    rm(directory, { force: true, recursive: true })
+  )));
 });
 
 describe("business service", () => {
@@ -165,6 +179,7 @@ describe("business service", () => {
   });
 
   it("uploads a business logo to public blob storage", async () => {
+    vi.stubEnv("BLOB_READ_WRITE_TOKEN", "blob-token");
     const file = new File([new Uint8Array([1, 2, 3])], "logo.png", {
       type: "image/png",
     });
@@ -179,5 +194,33 @@ describe("business service", () => {
       file,
       expect.objectContaining({ access: "public" }),
     );
+  });
+
+  it("stores a business logo locally outside production without blob credentials", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("BLOB_READ_WRITE_TOKEN", "");
+    const root = await mkdtemp(path.join(tmpdir(), "loyalty-logo-"));
+    temporaryDirectories.push(root);
+    vi.spyOn(process, "cwd").mockReturnValue(root);
+    const file = new File(["logo-bytes"], "logo.png", { type: "image/png" });
+
+    const result = await uploadBusinessLogo(file, "owner_1");
+
+    expect(result).toMatch(/^\/local-uploads\/business-logos\/owner_1\/\d+-logo\.png$/);
+    expect(put).not.toHaveBeenCalled();
+    expect(await readFile(path.join(root, "public", result), "utf8")).toBe("logo-bytes");
+  });
+
+  it("keeps blob storage mandatory in production without blob credentials", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("BLOB_READ_WRITE_TOKEN", "");
+    const file = new File(["logo-bytes"], "logo.png", { type: "image/png" });
+    put.mockResolvedValueOnce({ url: "https://blob.vercel-storage.com/logo.png" });
+
+    await expect(uploadBusinessLogo(file, "owner_1")).resolves.toBe(
+      "https://blob.vercel-storage.com/logo.png",
+    );
+
+    expect(put).toHaveBeenCalledOnce();
   });
 });
