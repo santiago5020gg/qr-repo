@@ -58,10 +58,10 @@ Resultado:
 
 | Gate | Estado | Detalle |
 | --- | --- | --- |
-| `npm test` | Pasa | `81` tests pasan. |
+| `npm test` | Pasa | `98` tests pasan. |
 | `npm run lint` | Pasa | Sin errores. |
 | `npm run typecheck` | Pasa | Sin errores. |
-| `npm run build` | Pasa | Build de produccion completo con `/configurar-negocio` y `/panel/ajustes`. |
+| `npm run build` | Pasa | Build de produccion completo con rutas de negocio y cliente. |
 
 ## Implementado Y Versionado
 
@@ -161,19 +161,26 @@ Validacion del bloque:
 - [x] Auditar si `requireOwnerSession` debe lanzar error o devolver `null`; las APIs mantienen contrato coherente con `null` para sesion ausente.
 - [x] Versionar el bloque solo cuando todos los gates pasen.
 
-## Pendiente Por Implementar
-
 ### Plan 3: Cliente, OTP Y Tarjeta
 
-- [ ] Modelos `Customer`, `Membership`, `CustomerSession`, `OtpChallenge`, `Notification`.
-- [ ] Migracion SQL.
-- [ ] OTP por email con expiracion de 10 minutos y maximo 5 intentos.
-- [ ] Adapter Resend y templates bilingues.
-- [ ] Registro publico desde QR de negocio.
-- [ ] Consentimiento Ley 81.
-- [ ] Sesion cliente separada.
-- [ ] Pantalla OTP.
-- [ ] Tarjeta digital movil con sellos, premio, QR e historial.
+- [x] Modelos `Customer`, `Membership`, `CustomerSession`, `OtpChallenge`, `Notification`.
+- [x] Migracion SQL offline `20260602000000_customer_membership_otp`.
+- [x] OTP por email con expiracion de 10 minutos y maximo 5 intentos.
+- [x] Adapter Resend y templates bilingues.
+- [x] Registro publico desde QR de negocio.
+- [x] Consentimiento Ley 81.
+- [x] Sesion cliente separada.
+- [x] Pantalla OTP.
+- [x] Tarjeta digital movil con sellos, premio, QR SVG real e historial inicial vacio hasta que Plan 4 agregue eventos.
+
+Validacion del bloque:
+
+- [x] Ejecutar pruebas focalizadas de cliente, OTP, email, APIs y componentes: `17` tests pasan.
+- [x] Ejecutar `npm test`, `npm run lint`, `npm run typecheck`, `npm run build`.
+- [x] Confirmar build de rutas `/unirme/[token]`, `/cliente/verificar`, `/cliente/tarjeta/[token]` y APIs de cliente.
+- [x] Mantener fuera de alcance modelos y reglas de sellos de Plan 4.
+
+## Pendiente Por Implementar
 
 ### Plan 4: Sellos, QR Y Escaneo
 
@@ -221,7 +228,8 @@ Orden recomendado:
 7. [x] Revisar cumplimiento y calidad del bloque de negocio.
 8. [x] Crear commit unico para onboarding y ajustes.
 9. [ ] Configurar PostgreSQL real y ejecutar `npx prisma migrate deploy`. Bloqueado hasta recibir `DATABASE_URL`.
-10. [ ] Continuar Plan 3 en adelante. Fuera del alcance solicitado.
+10. [x] Completar Plan 3: cliente, OTP y tarjeta digital.
+11. [ ] Continuar Plan 4 en adelante. Fuera del alcance solicitado.
 
 ## Commits Relevantes
 

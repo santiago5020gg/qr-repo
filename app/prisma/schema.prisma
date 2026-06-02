@@ -40,6 +40,7 @@ model Business {
   locale            String          @default("es")
   owner             Owner           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   loyaltyProgram    LoyaltyProgram?
+  memberships       Membership[]
 }
 
 model LoyaltyProgram {
@@ -48,4 +49,59 @@ model LoyaltyProgram {
   requiredStamps Int
   rewardText     String
   business       Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+}
+
+model Customer {
+  id               String            @id @default(cuid())
+  email            String            @unique
+  fullName         String
+  phoneCountryCode String
+  phoneNumber      String
+  birthDate        DateTime
+  locale           String            @default("es")
+  consentedAt      DateTime
+  memberships      Membership[]
+  sessions         CustomerSession[]
+  notifications    Notification[]
+}
+
+model Membership {
+  id         String   @id @default(cuid())
+  customerId String
+  businessId String
+  qrToken    String   @unique
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@unique([customerId, businessId])
+}
+
+model CustomerSession {
+  id         String   @id @default(cuid())
+  tokenHash  String   @unique
+  customerId String
+  expiresAt  DateTime
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+}
+
+model OtpChallenge {
+  id        String    @id @default(cuid())
+  email     String
+  codeHash  String
+  attempts  Int       @default(0)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+}
+
+model Notification {
+  id         String   @id @default(cuid())
+  customerId String
+  type       String
+  status     String
+  locale     String
+  recipient  String
+  error      String?
+  createdAt  DateTime @default(now())
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
 }
