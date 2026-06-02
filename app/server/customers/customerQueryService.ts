@@ -1,6 +1,7 @@
 import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 
 const PAGE_SIZE = 20;
+const ACTIVITY_PAGE_SIZE = 30;
 
 type CustomerCycle = {
   completedAt: Date | null;
@@ -33,6 +34,12 @@ export type CustomerDetail = CustomerListItem & {
     occurredAt: string;
     type: "STAMP_ADDED" | "STAMP_REMOVED" | "REWARD_DELIVERED";
   }>;
+  activityPagination: {
+    page: number;
+    pageSize: typeof ACTIVITY_PAGE_SIZE;
+    total: number;
+    totalPages: number;
+  };
 };
 
 type ListCustomersInput = {
@@ -50,9 +57,33 @@ function countActiveStamps(cycles: CustomerCycle[]) {
   ) ?? 0;
 }
 
-function getAddedEvents(cycles: CustomerCycle[]) {
-  return cycles.flatMap((cycle) => cycle.events)
-    .filter((event) => event.type === "ADD");
+function getActiveAddedEvents(cycles: CustomerCycle[]) {
+  return cycles.flatMap((cycle) => {
+    const activeAdds: CustomerCycle["events"] = [];
+    const events = [...cycle.events].sort(
+      (left, right) => (
+        left.createdAt.getTime() - right.createdAt.getTime()
+        || (left.id ?? "").localeCompare(right.id ?? "")
+      ),
+    );
+
+    for (const event of events) {
+      if (event.type === "ADD") {
+        activeAdds.push(event);
+      } else {
+        activeAdds.pop();
+      }
+    }
+
+    return activeAdds;
+  });
+}
+
+function countNetVisits(cycles: CustomerCycle[]) {
+  return cycles.flatMap((cycle) => cycle.events).reduce(
+    (count, event) => count + (event.type === "ADD" ? 1 : -1),
+    0,
+  );
 }
 
 function toListItem(
@@ -69,8 +100,8 @@ function toListItem(
   },
   requiredStamps: number,
 ): CustomerListItem {
-  const addedEvents = getAddedEvents(membership.cycles);
-  const lastVisit = addedEvents.sort(
+  const activeAddedEvents = getActiveAddedEvents(membership.cycles);
+  const lastVisit = activeAddedEvents.sort(
     (left, right) => right.createdAt.getTime() - left.createdAt.getTime(),
   )[0];
 
@@ -83,7 +114,7 @@ function toListItem(
     membershipId: membership.id,
     phone: `${membership.customer.phoneCountryCode} ${membership.customer.phoneNumber}`,
     requiredStamps,
-    totalVisits: addedEvents.length,
+    totalVisits: countNetVisits(membership.cycles),
   };
 }
 
@@ -143,7 +174,7 @@ export async function listCustomers(
           select: {
             completedAt: true,
             events: {
-              select: { createdAt: true, type: true },
+              select: { createdAt: true, id: true, type: true },
             },
           },
         },
@@ -165,6 +196,7 @@ export async function getCustomerDetail(
   prisma: PrismaClient,
   businessId: string,
   membershipId: string,
+  activityPage: number,
 ): Promise<CustomerDetail | null> {
   const [program, membership] = await Promise.all([
     prisma.loyaltyProgram.findUnique({
@@ -200,7 +232,7 @@ export async function getCustomerDetail(
   ]);
   if (!membership) return null;
 
-  const activity = membership.cycles.flatMap((cycle) => [
+  const allActivity = membership.cycles.flatMap((cycle) => [
     ...cycle.events.map((event) => ({
       id: event.id,
       occurredAt: event.createdAt.toISOString(),
@@ -213,10 +245,24 @@ export async function getCustomerDetail(
           type: "REWARD_DELIVERED" as const,
         }]
       : []),
-  ]).sort((left, right) => right.occurredAt.localeCompare(left.occurredAt));
+  ]).sort((left, right) => (
+    right.occurredAt.localeCompare(left.occurredAt)
+    || right.id.localeCompare(left.id)
+  ));
+  const total = allActivity.length;
+  const activity = allActivity.slice(
+    (activityPage - 1) * ACTIVITY_PAGE_SIZE,
+    activityPage * ACTIVITY_PAGE_SIZE,
+  );
 
   return {
     ...toListItem(membership, program?.requiredStamps ?? 0),
     activity,
+    activityPagination: {
+      page: activityPage,
+      pageSize: ACTIVITY_PAGE_SIZE,
+      total,
+      totalPages: Math.ceil(total / ACTIVITY_PAGE_SIZE),
+    },
   };
 }

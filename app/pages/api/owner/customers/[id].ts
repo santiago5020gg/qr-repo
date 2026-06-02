@@ -2,6 +2,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 
 import { readOwnerSessionToken, requireOwnerSession } from "@/server/auth/ownerSession";
 import { getCustomerDetail } from "@/server/customers/customerQueryService";
+import { customerDetailQuerySchema } from "@/server/customers/customerSchemas";
 import { getPrisma } from "@/server/db";
 
 export default async function handler(request: NextApiRequest, response: NextApiResponse) {
@@ -18,7 +19,9 @@ export default async function handler(request: NextApiRequest, response: NextApi
   });
   const id = typeof request.query.id === "string" ? request.query.id : undefined;
   if (!business || !id) return response.status(404).json({ message: "Customer not found" });
-  const customer = await getCustomerDetail(prisma, business.id, id);
+  const parsedQuery = customerDetailQuerySchema.safeParse(request.query);
+  if (!parsedQuery.success) return response.status(400).json({ message: "Invalid activity page" });
+  const customer = await getCustomerDetail(prisma, business.id, id, parsedQuery.data.activityPage);
   return customer
     ? response.status(200).json({ customer })
     : response.status(404).json({ message: "Customer not found" });
