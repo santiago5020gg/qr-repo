@@ -28,7 +28,12 @@ export function CustomerRegistrationContainer() {
         headers: { "Content-Type": "application/json" },
         method: "POST",
       });
-      const payload = (await response.json()) as { challengeId?: string; membershipToken?: string; message?: string };
+      const payload = (await response.json()) as {
+        challengeId?: string;
+        membershipToken?: string;
+        message?: string;
+        testOtpCode?: string;
+      };
       if (!response.ok || !payload.challengeId || !payload.membershipToken) throw new Error(payload.message ?? "No se pudo completar el registro");
       await router.push({
         pathname: "/cliente/verificar",
@@ -36,6 +41,7 @@ export function CustomerRegistrationContainer() {
           challengeId: payload.challengeId,
           locale: values.locale,
           membershipToken: payload.membershipToken,
+          ...(payload.testOtpCode ? { testOtpCode: payload.testOtpCode } : {}),
         },
       });
     } catch (submitError) {

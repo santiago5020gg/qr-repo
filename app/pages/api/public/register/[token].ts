@@ -2,7 +2,11 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { z } from "zod";
 
 import { registerCustomer } from "@/server/customer/customerService";
-import { createEmailClient, sendOtpEmail } from "@/server/email/emailService";
+import {
+  createEmailClient,
+  isTestMailboxEnabled,
+  sendOtpEmail,
+} from "@/server/email/emailService";
 import { getPrisma } from "@/server/db";
 import { issueOtp } from "@/server/otp/otpService";
 
@@ -75,6 +79,7 @@ export default async function handler(
     return response.status(201).json({
       challengeId: challenge.id,
       membershipToken: membership.qrToken,
+      ...(isTestMailboxEnabled() ? { testOtpCode: challenge.code } : {}),
     });
   } catch (error) {
     return response.status(400).json({

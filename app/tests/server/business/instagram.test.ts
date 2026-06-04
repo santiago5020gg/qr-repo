@@ -5,6 +5,7 @@ import { normalizeInstagram } from "@/server/business/instagram";
 describe("normalizeInstagram", () => {
   it.each([
     ["@cofeina.pa", "cofeina.pa"],
+    ["cofeina.pa", "cofeina.pa"],
     ["https://instagram.com/cofeina.pa", "cofeina.pa"],
     ["https://instagram.com/cofeina.pa/", "cofeina.pa"],
     ["http://www.instagram.com/cofeina.pa", "cofeina.pa"],
@@ -14,7 +15,6 @@ describe("normalizeInstagram", () => {
   });
 
   it.each([
-    "cofeina.pa",
     "instagram no valido",
     "https://instagram.com//cofeina.pa",
     "https://instagram.com/cofeina.pa?utm_source=qr",

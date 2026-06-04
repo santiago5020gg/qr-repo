@@ -7,6 +7,7 @@ type OtpVerificationFormProps = {
   loading?: boolean;
   locale: "es" | "en";
   onSubmit: (code: string) => void | Promise<void>;
+  testOtpCode?: string;
 };
 
 export function OtpVerificationForm({
@@ -14,6 +15,7 @@ export function OtpVerificationForm({
   loading = false,
   locale,
   onSubmit,
+  testOtpCode,
 }: OtpVerificationFormProps) {
   const [code, setCode] = useState("");
   const spanish = locale === "es";
@@ -24,6 +26,11 @@ export function OtpVerificationForm({
     }}>
       <h1 className="text-2xl font-black">{spanish ? "Verifica tu correo" : "Verify your email"}</h1>
       <p className="mt-2 text-sm text-slate-600">{spanish ? "Ingresa el código de seis dígitos que enviamos a tu correo." : "Enter the six-digit code sent to your email."}</p>
+      {testOtpCode ? (
+        <p className="mt-4 rounded-lg bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-900">
+          {spanish ? `Código de prueba: ${testOtpCode}` : `Test code: ${testOtpCode}`}
+        </p>
+      ) : null}
       {error ? <p className="mt-4 text-sm text-red-700" role="alert">{error}</p> : null}
       <label className="mt-5 grid gap-1 text-sm font-medium">
         {spanish ? "Código OTP" : "OTP code"}

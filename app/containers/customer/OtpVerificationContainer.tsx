@@ -8,6 +8,9 @@ export function OtpVerificationContainer() {
   const challengeId = typeof router.query.challengeId === "string" ? router.query.challengeId : "";
   const membershipToken = typeof router.query.membershipToken === "string" ? router.query.membershipToken : "";
   const locale = router.query.locale === "en" ? "en" : "es";
+  const testOtpCode = typeof router.query.testOtpCode === "string"
+    ? router.query.testOtpCode
+    : undefined;
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -30,5 +33,13 @@ export function OtpVerificationContainer() {
     }
   };
 
-  return <OtpVerificationForm error={error} loading={loading} locale={locale} onSubmit={handleSubmit} />;
+  return (
+    <OtpVerificationForm
+      error={error}
+      loading={loading}
+      locale={locale}
+      onSubmit={handleSubmit}
+      testOtpCode={testOtpCode}
+    />
+  );
 }

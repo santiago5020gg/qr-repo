@@ -8,6 +8,12 @@ export type MembershipCard = {
     occurredAt: string;
     type: "STAMP_ADDED" | "STAMP_REMOVED" | "REWARD_DELIVERED";
   }>;
+  activityPagination: {
+    page: number;
+    pageSize: 30;
+    total: number;
+    totalPages: number;
+  };
   businessName: string;
   currentStamps: number;
   logoUrl?: string | null;
@@ -17,9 +23,9 @@ export type MembershipCard = {
   rewardText: string;
 };
 
-export function useMembership(token: string | undefined) {
+export function useMembership(token: string | undefined, activityPage = 1) {
   return useSWR<MembershipCard>(
-    token ? `/api/customer/membership/${token}` : null,
+    token ? `/api/customer/membership/${token}?activityPage=${activityPage}` : null,
     fetcher,
   );
 }

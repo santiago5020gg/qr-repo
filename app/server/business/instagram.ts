@@ -6,7 +6,9 @@ const INVALID_INSTAGRAM_ERROR = "Instagram no válido";
 export function normalizeInstagram(input: string): string {
   const handle = input.startsWith("@")
     ? input.slice(1)
-    : extractHandleFromUrl(input);
+    : HANDLE_PATTERN.test(input)
+      ? input
+      : extractHandleFromUrl(input);
 
   if (!HANDLE_PATTERN.test(handle)) {
     throw new Error(INVALID_INSTAGRAM_ERROR);

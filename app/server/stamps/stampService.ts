@@ -6,6 +6,8 @@ export type StampActivity = {
   type: "STAMP_ADDED" | "STAMP_REMOVED" | "REWARD_DELIVERED";
 };
 
+const ACTIVITY_PAGE_SIZE = 30;
+
 export type StampMutationResult = {
   activeCycle: {
     currentStamps: number;
@@ -20,6 +22,12 @@ export type StampMutationResult = {
 
 export type MembershipProgress = {
   activity: StampActivity[];
+  activityPagination: {
+    page: number;
+    pageSize: typeof ACTIVITY_PAGE_SIZE;
+    total: number;
+    totalPages: number;
+  };
   currentStamps: number;
 };
 
@@ -201,6 +209,7 @@ export async function removeStamp(
 export async function getMembershipProgress(
   prisma: PrismaClient,
   membershipId: string,
+  activityPage = 1,
 ): Promise<MembershipProgress> {
   const membership = await prisma.membership.findUnique({
     where: { id: membershipId },
@@ -230,7 +239,7 @@ export async function getMembershipProgress(
 
   const cycles = membership?.cycles ?? [];
   const activeCycle = cycles.find((cycle) => !cycle.completedAt);
-  const activity = cycles.flatMap((cycle) => [
+  const allActivity = cycles.flatMap((cycle) => [
     ...cycle.events.map((event) => ({
       id: event.id,
       occurredAt: event.createdAt.toISOString(),
@@ -243,10 +252,24 @@ export async function getMembershipProgress(
           type: "REWARD_DELIVERED" as const,
         }]
       : []),
-  ]).sort((left, right) => right.occurredAt.localeCompare(left.occurredAt));
+  ]).sort((left, right) => (
+    right.occurredAt.localeCompare(left.occurredAt)
+    || right.id.localeCompare(left.id)
+  ));
+  const total = allActivity.length;
+  const activity = allActivity.slice(
+    (activityPage - 1) * ACTIVITY_PAGE_SIZE,
+    activityPage * ACTIVITY_PAGE_SIZE,
+  );
 
   return {
     activity,
+    activityPagination: {
+      page: activityPage,
+      pageSize: ACTIVITY_PAGE_SIZE,
+      total,
+      totalPages: Math.ceil(total / ACTIVITY_PAGE_SIZE),
+    },
     currentStamps: activeCycle ? countStamps(activeCycle.events) : 0,
   };
 }

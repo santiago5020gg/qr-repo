@@ -1,4 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from "next";
+import { z } from "zod";
 
 import {
   readCustomerSessionToken,
@@ -7,6 +8,10 @@ import {
 import { getPrisma } from "@/server/db";
 import { buildMembershipQrUrl } from "@/lib/qr";
 import { getMembershipProgress } from "@/server/stamps/stampService";
+
+const querySchema = z.object({
+  activityPage: z.coerce.number().int().positive().default(1),
+});
 
 export default async function handler(
   request: NextApiRequest,
@@ -18,6 +23,10 @@ export default async function handler(
   }
 
   const prisma = getPrisma();
+  const parsedQuery = querySchema.safeParse(request.query);
+  if (!parsedQuery.success) {
+    return response.status(400).json({ message: "Invalid activity page" });
+  }
   const session = await requireCustomerSession(
     prisma,
     readCustomerSessionToken(request),
@@ -52,10 +61,15 @@ export default async function handler(
   if (!membership || !membership.business.loyaltyProgram) {
     return response.status(404).json({ message: "Tarjeta no encontrada" });
   }
-  const progress = await getMembershipProgress(prisma, membership.id);
+  const progress = await getMembershipProgress(
+    prisma,
+    membership.id,
+    parsedQuery.data.activityPage,
+  );
 
   return response.status(200).json({
     activity: progress.activity,
+    activityPagination: progress.activityPagination,
     businessName: membership.business.name,
     currentStamps: progress.currentStamps,
     logoUrl: membership.business.logoUrl,

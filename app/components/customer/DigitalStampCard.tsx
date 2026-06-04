@@ -7,18 +7,40 @@ export type DigitalStampCardProps = {
     occurredAt: string;
     type: "STAMP_ADDED" | "STAMP_REMOVED" | "REWARD_DELIVERED";
   }>;
+  activityPagination: {
+    page: number;
+    pageSize: 30;
+    total: number;
+    totalPages: number;
+  };
   businessName: string;
   currentStamps: number;
   locale: "es" | "en";
   logoUrl?: string | null;
+  onNextActivityPage?: () => void;
+  onPreviousActivityPage?: () => void;
   primaryColor: string;
   qrValue: string;
   requiredStamps: number;
   rewardText: string;
 };
 
+const activityLabels = {
+  REWARD_DELIVERED: "Recompensa dada",
+  STAMP_ADDED: "Sello agregado",
+  STAMP_REMOVED: "Sello quitado",
+} satisfies Record<DigitalStampCardProps["activity"][number]["type"], string>;
+
+function formatLocalDateTime(value: string) {
+  const date = new Date(value);
+  const pad = (part: number) => part.toString().padStart(2, "0");
+  return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()}, ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
 export function DigitalStampCard(props: DigitalStampCardProps) {
   const spanish = props.locale === "es";
+  const totalPages = Math.max(props.activityPagination.totalPages, 1);
+
   return (
     <section className="mx-auto max-w-md rounded-3xl bg-white p-6 shadow-xl">
       <header className="text-center">
@@ -44,12 +66,35 @@ export function DigitalStampCard(props: DigitalStampCardProps) {
         <p className="break-all text-center text-xs text-slate-500">{props.qrValue}</p>
       </div>
       <div className="mt-7">
-        <h2 className="font-bold">{spanish ? "Actividad" : "Activity"}</h2>
+        <h2 className="font-bold">{spanish ? "Actividad reciente" : "Recent activity"}</h2>
         {props.activity.length ? (
-          <ul className="mt-3 grid gap-2 text-sm">
-            {props.activity.map((item) => <li key={item.id}>{item.type} · {new Date(item.occurredAt).toLocaleDateString(props.locale)}</li>)}
+          <ul className="mt-3 grid gap-2 text-sm text-slate-600">
+            {props.activity.map((item) => (
+              <li key={item.id}>
+                {formatLocalDateTime(item.occurredAt)} · {activityLabels[item.type]}
+              </li>
+            ))}
           </ul>
         ) : <p className="mt-2 text-sm text-slate-500">{spanish ? "Aún no tienes actividad." : "You do not have activity yet."}</p>}
+        <div className="mt-4 flex items-center justify-between gap-3 text-sm">
+          <button
+            className="rounded-xl border border-slate-300 px-3 py-2 disabled:cursor-not-allowed disabled:opacity-50"
+            disabled={props.activityPagination.page <= 1}
+            onClick={props.onPreviousActivityPage}
+            type="button"
+          >
+            {spanish ? "Anterior" : "Previous"}
+          </button>
+          <span>{spanish ? "Página" : "Page"} {props.activityPagination.page} {spanish ? "de" : "of"} {totalPages}</span>
+          <button
+            className="rounded-xl border border-slate-300 px-3 py-2 disabled:cursor-not-allowed disabled:opacity-50"
+            disabled={props.activityPagination.page >= totalPages}
+            onClick={props.onNextActivityPage}
+            type="button"
+          >
+            {spanish ? "Siguiente" : "Next"}
+          </button>
+        </div>
       </div>
     </section>
   );

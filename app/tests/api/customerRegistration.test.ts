@@ -3,7 +3,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { customerService, getPrisma, otpService, emailService } = vi.hoisted(() => ({
   customerService: { registerCustomer: vi.fn() },
-  emailService: { createEmailClient: vi.fn(), sendOtpEmail: vi.fn() },
+  emailService: {
+    createEmailClient: vi.fn(),
+    isTestMailboxEnabled: vi.fn(() => false),
+    sendOtpEmail: vi.fn(),
+  },
   getPrisma: vi.fn(() => ({})),
   otpService: { issueOtp: vi.fn() },
 }));
@@ -45,6 +49,8 @@ const validCustomer = {
 beforeEach(() => {
   customerService.registerCustomer.mockReset();
   emailService.createEmailClient.mockReset();
+  emailService.isTestMailboxEnabled.mockReset();
+  emailService.isTestMailboxEnabled.mockReturnValue(false);
   emailService.sendOtpEmail.mockReset();
   otpService.issueOtp.mockReset();
 });
@@ -78,6 +84,25 @@ describe("customer registration api", () => {
     expect(response.json).toHaveBeenCalledWith({
       challengeId: "otp_1",
       membershipToken: "membership-token",
+    });
+  });
+
+  it("returns the OTP only when the local test mailbox is enabled", async () => {
+    emailService.isTestMailboxEnabled.mockReturnValue(true);
+    customerService.registerCustomer.mockResolvedValue({
+      customer: { email: "client@example.com", id: "customer_1" },
+      membership: { qrToken: "membership-token" },
+    });
+    otpService.issueOtp.mockResolvedValue({ code: "123456", id: "otp_1" });
+
+    const response = createResponse();
+    await registerHandler(createRequest(validCustomer), response);
+
+    expect(response.status).toHaveBeenCalledWith(201);
+    expect(response.json).toHaveBeenCalledWith({
+      challengeId: "otp_1",
+      membershipToken: "membership-token",
+      testOtpCode: "123456",
     });
   });
 });
