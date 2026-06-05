@@ -16,8 +16,8 @@ export function BusinessQrContainer() {
 
   useEffect(() => {
     if (!qrValue) return;
-    void createQrPngDataUrl(qrValue, business?.logoUrl).then(setDownloadUrl);
-  }, [business?.logoUrl, qrValue]);
+    void createQrPngDataUrl(qrValue, business?.logoUrl, business?.primaryColor).then(setDownloadUrl);
+  }, [business?.logoUrl, business?.primaryColor, qrValue]);
 
   if (isLoading) return <LoadingState message="Cargando QR..." />;
   if (error || !business || !qrValue) {

@@ -1,5 +1,7 @@
 import QRCode from "qrcode";
 
+import { normalizeBrandColor } from "@/lib/brandTheme";
+
 function getAppUrl(appUrl = process.env.NEXT_PUBLIC_APP_URL) {
   return (appUrl ?? "http://localhost:3000").replace(/\/+$/, "");
 }
@@ -22,8 +24,17 @@ function loadImage(src: string) {
   });
 }
 
-export async function createQrPngDataUrl(value: string, logoUrl?: string | null) {
+export async function createQrPngDataUrl(
+  value: string,
+  logoUrl?: string | null,
+  foregroundColor?: string | null,
+) {
+  const qrColor = normalizeBrandColor(foregroundColor);
   const qrDataUrl = await QRCode.toDataURL(value, {
+    color: {
+      dark: qrColor,
+      light: "#FFFFFF",
+    },
     errorCorrectionLevel: "H",
     margin: 2,
     width: 720,
