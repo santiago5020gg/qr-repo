@@ -18,7 +18,7 @@ export function CustomersContainer() {
   const [selectedId, setSelectedId] = useState<string>();
   const business = useBusiness();
   const { data, error, isLoading } = useCustomers({ month, page, query });
-  const primaryColor = business.data?.business.primaryColor ?? DEFAULT_BRAND_COLOR;
+  const primaryColor = business.data?.business?.primaryColor ?? DEFAULT_BRAND_COLOR;
 
   useEffect(() => {
     const timeout = window.setTimeout(() => {

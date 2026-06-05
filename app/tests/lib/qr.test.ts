@@ -1,5 +1,6 @@
 import QRCode from "qrcode";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { Mock } from "vitest";
 
 vi.mock("qrcode", () => ({
   default: {
@@ -14,8 +15,10 @@ import {
 } from "@/lib/qr";
 
 describe("qr urls", () => {
+  const toDataURLMock = QRCode.toDataURL as unknown as Mock;
+
   beforeEach(() => {
-    vi.mocked(QRCode.toDataURL).mockReset();
+    toDataURLMock.mockReset();
   });
 
   it("builds public business registration urls", () => {
@@ -29,7 +32,7 @@ describe("qr urls", () => {
   });
 
   it("passes a configured foreground color to generated qr pngs", async () => {
-    vi.mocked(QRCode.toDataURL).mockResolvedValue("data:image/png;base64,qr");
+    toDataURLMock.mockResolvedValue("data:image/png;base64,qr");
 
     await createQrPngDataUrl("registration-url", null, "#123456");
 
