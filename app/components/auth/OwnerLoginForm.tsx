@@ -75,8 +75,12 @@ export function OwnerLoginForm({
   };
 
   return (
-    <section className="mx-auto flex min-h-screen w-full max-w-md items-center px-6 py-12">
-      <form className="w-full rounded-3xl bg-white p-8 shadow-lg shadow-slate-200/70" onSubmit={handleSubmit}>
+    <section className="flex min-h-screen w-full items-center justify-center bg-[#f7f3ec] px-6 py-12">
+      <form
+        aria-label="Ingreso de dueno"
+        className="w-full max-w-md rounded-3xl border border-black/5 bg-white/90 p-8 shadow-2xl shadow-amber-950/10"
+        onSubmit={handleSubmit}
+      >
         <div className="space-y-2">
           <h1 className="text-3xl font-black tracking-tight text-slate-950">{labels.heading}</h1>
           <p className="text-sm leading-6 text-slate-600">{labels.summary}</p>
@@ -110,7 +114,7 @@ export function OwnerLoginForm({
           />
         </div>
 
-        <Button className="mt-6 w-full" loading={loading} type="submit" disabled={!canSubmit}>
+        <Button brandColor="#065F46" className="mt-6 w-full" loading={loading} type="submit" disabled={!canSubmit}>
           {labels.submit}
         </Button>
       </form>

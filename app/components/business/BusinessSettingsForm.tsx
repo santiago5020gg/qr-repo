@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { BusinessIdentityStep } from "@/components/business/BusinessIdentityStep";
 import { BusinessProgramStep } from "@/components/business/BusinessProgramStep";
 import { Button } from "@/components/ui/Button";
+import { normalizeBrandColor } from "@/lib/brandTheme";
 import { normalizeInstagram } from "@/server/business/instagram";
 
 export type BusinessSettingsValues = {
@@ -68,6 +69,7 @@ export function BusinessSettingsForm({
     mode === "onboarding" ? "identity" : "program",
   );
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const brandColor = normalizeBrandColor(draft.primaryColor);
 
   const validation = useMemo(
     () => ({
@@ -105,7 +107,7 @@ export function BusinessSettingsForm({
 
   if (step === "identity") {
     return (
-      <section className="rounded-3xl bg-white p-6 shadow-lg shadow-slate-200/70 sm:p-8">
+      <section className="mx-auto max-w-3xl rounded-3xl border border-black/5 bg-white/90 p-6 shadow-2xl shadow-amber-950/10 sm:p-8">
         <h1 className="text-2xl font-black text-slate-950">Configura tu negocio</h1>
         <p className="mt-2 text-sm text-slate-600">Agrega el nombre y el logo de tu marca.</p>
         {uploadError ? (
@@ -123,6 +125,7 @@ export function BusinessSettingsForm({
           />
         </div>
         <Button
+          brandColor={brandColor}
           className="mt-6 w-full"
           disabled={!draft.name.trim() || loading}
           onClick={() => setStep("program")}
@@ -135,7 +138,7 @@ export function BusinessSettingsForm({
 
   return (
     <form
-      className="rounded-3xl bg-white p-6 shadow-lg shadow-slate-200/70 sm:p-8"
+      className="mx-auto max-w-3xl rounded-3xl border border-black/5 bg-white/90 p-6 shadow-2xl shadow-amber-950/10 sm:p-8"
       onSubmit={handleSubmit}
     >
       <h1 className="text-2xl font-black text-slate-950">
@@ -174,7 +177,7 @@ export function BusinessSettingsForm({
             Atrás
           </Button>
         ) : null}
-        <Button disabled={!validation.valid} loading={loading} type="submit">
+        <Button brandColor={brandColor} disabled={!validation.valid} loading={loading} type="submit">
           {mode === "onboarding" ? "Crear negocio" : "Guardar cambios"}
         </Button>
       </div>

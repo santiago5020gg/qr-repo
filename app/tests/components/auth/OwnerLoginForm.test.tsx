@@ -4,6 +4,12 @@ import { expect, it, vi } from "vitest";
 
 import { OwnerLoginForm } from "@/components/auth/OwnerLoginForm";
 
+it("renders the owner login form on the warm branded surface", () => {
+  render(<OwnerLoginForm locale="es" onSubmit={vi.fn()} />);
+
+  expect(screen.getByRole("form", { name: "Ingreso de dueno" })).toHaveClass("bg-white/90");
+});
+
 it("disables login when the email is invalid", async () => {
   const onSubmit = vi.fn();
   const user = userEvent.setup();
