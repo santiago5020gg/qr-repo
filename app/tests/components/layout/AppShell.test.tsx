@@ -28,5 +28,21 @@ it("shows compact owner navigation on small screens", () => {
     </AppShell>,
   );
 
-  expect(screen.getByLabelText("Abrir menú")).toBeVisible();
+  expect(screen.getByLabelText("Abrir menu")).toBeVisible();
+});
+
+it("exposes the owner brand color as a css variable", () => {
+  render(
+    <AppShell
+      brand={<span>Acme Coffee</span>}
+      brandColor="#123456"
+      navigation={<a href="/dashboard">Dashboard</a>}
+    >
+      <h1>Customers</h1>
+    </AppShell>,
+  );
+
+  expect(screen.getByTestId("owner-shell")).toHaveStyle({
+    "--owner-brand": "#123456",
+  });
 });

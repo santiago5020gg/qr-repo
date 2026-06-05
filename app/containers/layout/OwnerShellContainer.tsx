@@ -4,10 +4,11 @@ import { useEffect, type ReactNode } from "react";
 import useSWR from "swr";
 
 import { AppShell } from "@/components/layout/AppShell";
-import { LocaleSwitcher } from "@/components/ui/LocaleSwitcher";
 import { LoadingState } from "@/components/ui/LoadingState";
+import { LocaleSwitcher } from "@/components/ui/LocaleSwitcher";
 import { useBusiness } from "@/hooks/useBusiness";
 import { useLocale } from "@/hooks/useLocale";
+import { getBrandTheme } from "@/lib/brandTheme";
 import { fetcher } from "@/lib/fetcher";
 import { translate } from "@/lib/i18n";
 import type { OwnerAuthResponse } from "@/server/auth/ownerSession";
@@ -35,6 +36,7 @@ export function OwnerShellContainer({ children }: { children: ReactNode }) {
     return <LoadingState message={locale === "es" ? "Cargando panel..." : "Loading panel..."} />;
   }
 
+  const theme = getBrandTheme(business.data.business.primaryColor);
   const navigation = (
     <div className="grid gap-2">
       {routes.map(([href, label]) => {
@@ -42,9 +44,19 @@ export function OwnerShellContainer({ children }: { children: ReactNode }) {
         return (
           <Link
             aria-current={active ? "page" : undefined}
-            className={`rounded-xl px-3 py-2 text-sm font-bold ${active ? "bg-indigo-50 text-indigo-800" : "text-slate-700 hover:bg-slate-50"}`}
+            className={`rounded-full px-4 py-2 text-sm font-bold transition ${
+              active ? "" : "text-slate-700 hover:bg-white/70"
+            }`}
             href={href}
             key={href}
+            style={
+              active
+                ? {
+                    backgroundColor: theme.brandColorSoft,
+                    color: theme.brandColor,
+                  }
+                : undefined
+            }
           >
             {translate(locale, label)}
           </Link>
@@ -57,19 +69,24 @@ export function OwnerShellContainer({ children }: { children: ReactNode }) {
   );
   const logout = (
     <button
-      className="w-full rounded-xl border border-slate-300 px-3 py-2 text-left text-sm font-bold"
+      className="w-full rounded-full border border-slate-300 bg-white/70 px-4 py-2 text-left text-sm font-bold text-slate-800 transition hover:border-slate-500"
       onClick={async () => {
         await fetch("/api/auth/owner/logout", { method: "POST" });
         await router.replace("/ingresar");
       }}
       type="button"
     >
-      {locale === "es" ? "Cerrar sesión" : "Log out"}
+      {locale === "es" ? "Cerrar sesion" : "Log out"}
     </button>
   );
 
   return (
-    <AppShell brand={<strong>{business.data.business.name}</strong>} logout={logout} navigation={navigation}>
+    <AppShell
+      brand={<strong>{business.data.business.name}</strong>}
+      brandColor={theme.brandColor}
+      logout={logout}
+      navigation={navigation}
+    >
       {children}
     </AppShell>
   );
