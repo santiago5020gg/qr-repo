@@ -6,7 +6,15 @@ import { LoadingState } from "@/components/ui/LoadingState";
 import { StampEditorContainer } from "@/containers/stamps/StampEditorContainer";
 import { useCustomerDetail } from "@/hooks/useCustomerDetail";
 
-export function CustomerDetailContainer({ membershipId, onClose }: { membershipId: string; onClose: () => void }) {
+export function CustomerDetailContainer({
+  membershipId,
+  onClose,
+  primaryColor,
+}: {
+  membershipId: string;
+  onClose: () => void;
+  primaryColor?: string;
+}) {
   const [activityPagination, setActivityPagination] = useState({ membershipId, page: 1 });
   const activityPage = activityPagination.membershipId === membershipId ? activityPagination.page : 1;
   const { data, error, isLoading } = useCustomerDetail(membershipId, activityPage);
@@ -17,7 +25,7 @@ export function CustomerDetailContainer({ membershipId, onClose }: { membershipI
   return (
     <CustomerDetailDialog
       customer={customer}
-      editor={<StampEditorContainer membership={customer} />}
+      editor={<StampEditorContainer membership={customer} primaryColor={primaryColor} />}
       onClose={onClose}
       onNextPage={() => setActivityPagination({ membershipId, page: activityPage + 1 })}
       onPreviousPage={() => setActivityPagination({ membershipId, page: Math.max(activityPage - 1, 1) })}

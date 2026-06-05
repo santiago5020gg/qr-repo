@@ -6,7 +6,9 @@ const { useCustomerDetail } = vi.hoisted(() => ({ useCustomerDetail: vi.fn() }))
 
 vi.mock("@/hooks/useCustomerDetail", () => ({ useCustomerDetail }));
 vi.mock("@/containers/stamps/StampEditorContainer", () => ({
-  StampEditorContainer: () => <div>Editor</div>,
+  StampEditorContainer: ({ primaryColor }: { primaryColor?: string }) => (
+    <div>Editor {primaryColor}</div>
+  ),
 }));
 
 import { CustomerDetailContainer } from "@/containers/customers/CustomerDetailContainer";
@@ -47,4 +49,18 @@ it("resets the activity page when the membership changes", async () => {
 
   rerender(<CustomerDetailContainer membershipId="membership_2" onClose={() => undefined} />);
   expect(useCustomerDetail).toHaveBeenLastCalledWith("membership_2", 1);
+});
+
+it("passes the business primary color into the stamp editor", () => {
+  useCustomerDetail.mockReturnValue({ data: { customer }, error: undefined, isLoading: false });
+
+  render(
+    <CustomerDetailContainer
+      membershipId="membership_1"
+      onClose={() => undefined}
+      primaryColor="#123456"
+    />,
+  );
+
+  expect(screen.getByText("Editor #123456")).toBeVisible();
 });

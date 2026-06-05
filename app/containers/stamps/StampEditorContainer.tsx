@@ -10,6 +10,7 @@ type StampEditorContainerProps = {
     membershipId: string;
     requiredStamps: number;
   };
+  primaryColor?: string;
 };
 
 type StampEditorState = {
@@ -23,7 +24,7 @@ type StampMutationResult = {
   };
 };
 
-export function StampEditorContainer({ membership }: StampEditorContainerProps) {
+export function StampEditorContainer({ membership, primaryColor }: StampEditorContainerProps) {
   const { mutate: mutateGlobal } = useSWRConfig();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -109,6 +110,7 @@ export function StampEditorContainer({ membership }: StampEditorContainerProps) 
           loading={loading}
           onAdd={() => void update("ADD")}
           onRemove={() => void update("REMOVE")}
+          primaryColor={primaryColor}
           requiredStamps={state.requiredStamps}
         />
       </div>

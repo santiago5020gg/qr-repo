@@ -4,8 +4,10 @@ import { CustomersPage } from "@/components/customers/CustomersPage";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { LoadingState } from "@/components/ui/LoadingState";
 import { CustomerDetailContainer } from "@/containers/customers/CustomerDetailContainer";
+import { useBusiness } from "@/hooks/useBusiness";
 import { useCustomers } from "@/hooks/useCustomers";
 import { useLocale } from "@/hooks/useLocale";
+import { DEFAULT_BRAND_COLOR } from "@/lib/brandTheme";
 
 export function CustomersContainer() {
   const { locale } = useLocale();
@@ -14,7 +16,9 @@ export function CustomersContainer() {
   const [month, setMonth] = useState("all");
   const [page, setPage] = useState(1);
   const [selectedId, setSelectedId] = useState<string>();
+  const business = useBusiness();
   const { data, error, isLoading } = useCustomers({ month, page, query });
+  const primaryColor = business.data?.business.primaryColor ?? DEFAULT_BRAND_COLOR;
 
   useEffect(() => {
     const timeout = window.setTimeout(() => {
@@ -41,7 +45,13 @@ export function CustomersContainer() {
         query={queryInput}
         total={data.total}
       />
-      {selectedId ? <CustomerDetailContainer membershipId={selectedId} onClose={() => setSelectedId(undefined)} /> : null}
+      {selectedId ? (
+        <CustomerDetailContainer
+          membershipId={selectedId}
+          onClose={() => setSelectedId(undefined)}
+          primaryColor={primaryColor}
+        />
+      ) : null}
     </>
   );
 }
