@@ -14,7 +14,7 @@ export function RewardRuleCard({
   rewardText,
 }: RewardRuleCardProps) {
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <section className="rounded-2xl border border-black/5 bg-white/85 p-5 shadow-sm shadow-amber-950/5">
       <h2 className="text-lg font-bold text-slate-950">
         {locale === "es" ? "Regla de lealtad" : "Loyalty rule"}
       </h2>

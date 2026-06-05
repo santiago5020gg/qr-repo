@@ -49,7 +49,7 @@ export function DashboardPage({
         <MetricCard label={labels.rewards} value={metrics.deliveredRewards} />
       </section>
       <div className="grid gap-5 lg:grid-cols-[1fr_20rem]">
-        <QuickActions locale={locale} />
+        <QuickActions locale={locale} primaryColor={primaryColor} />
         <RewardRuleCard
           locale={locale}
           primaryColor={primaryColor}
