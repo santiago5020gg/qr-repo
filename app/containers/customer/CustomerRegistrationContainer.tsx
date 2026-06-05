@@ -51,5 +51,14 @@ export function CustomerRegistrationContainer() {
     }
   };
 
-  return <CustomerRegistrationForm business={data.business} error={error} loading={loading} locale="es" onSubmit={handleSubmit} />;
+  return (
+    <CustomerRegistrationForm
+      business={data.business}
+      draftKey={`customer-registration:${token}`}
+      error={error}
+      loading={loading}
+      locale="es"
+      onSubmit={handleSubmit}
+    />
+  );
 }

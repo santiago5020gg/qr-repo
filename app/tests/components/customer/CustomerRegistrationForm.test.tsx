@@ -45,7 +45,13 @@ describe("customer registration form", () => {
     );
 
     await user.type(screen.getByLabelText("Nombre completo"), "Ana Clienta");
-    await user.type(screen.getByLabelText("Código de país"), "+507");
+    const countryCode = screen.getByRole("combobox", { name: "Código de país" });
+    expect(countryCode).toHaveTextContent("Panamá +507");
+    expect(screen.getByTitle("Bandera de Panamá")).toBeVisible();
+    await user.click(countryCode);
+    expect(screen.getByRole("option", { name: "Estados Unidos +1" })).toBeInTheDocument();
+    expect(screen.getByTitle("Bandera de Estados Unidos")).toBeVisible();
+    await user.click(screen.getByRole("option", { name: "Colombia +57" }));
     await user.type(screen.getByLabelText("Teléfono"), "60000000");
     await user.type(screen.getByLabelText("Correo electrónico"), "ana@example.com");
     await user.selectOptions(screen.getByLabelText("Año"), "1990");
@@ -64,7 +70,46 @@ describe("customer registration form", () => {
         birthMonth: 5,
         birthYear: 1990,
         consent: true,
+        phoneCountryCode: "+57",
       }),
     );
+  });
+
+  it("restores a local draft after the page remounts", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(
+      <CustomerRegistrationForm
+        business={business}
+        draftKey="join-business-token"
+        locale="es"
+        onSubmit={vi.fn()}
+      />,
+    );
+
+    await user.type(screen.getByLabelText("Nombre completo"), "Ana Clienta");
+    await user.type(screen.getByLabelText(/Tel.fono/), "60000000");
+    await user.type(screen.getByLabelText(/Correo electr.nico/), "ana@example.com");
+    await user.selectOptions(screen.getByLabelText(/A.o/), "1990");
+    await user.selectOptions(screen.getByLabelText("Mes"), "5");
+    await user.selectOptions(screen.getByLabelText(/D.a/), "20");
+    await user.click(screen.getByLabelText(/Ley 81/));
+    unmount();
+
+    render(
+      <CustomerRegistrationForm
+        business={business}
+        draftKey="join-business-token"
+        locale="es"
+        onSubmit={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByLabelText("Nombre completo")).toHaveValue("Ana Clienta");
+    expect(screen.getByLabelText(/Tel.fono/)).toHaveValue("60000000");
+    expect(screen.getByLabelText(/Correo electr.nico/)).toHaveValue("ana@example.com");
+    expect(screen.getByLabelText(/A.o/)).toHaveValue("1990");
+    expect(screen.getByLabelText("Mes")).toHaveValue("5");
+    expect(screen.getByLabelText(/D.a/)).toHaveValue("20");
+    expect(screen.getByLabelText(/Ley 81/)).toBeChecked();
   });
 });

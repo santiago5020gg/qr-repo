@@ -74,6 +74,46 @@ it("advances from identity to program step in onboarding mode", async () => {
   expect(screen.getByRole("button", { name: "Crear negocio" })).toBeEnabled();
 });
 
+it("uses a country dropdown with flags for the business phone code", async () => {
+  const user = userEvent.setup();
+  const onSubmit = vi.fn();
+
+  render(
+    <BusinessSettingsForm
+      mode="settings"
+      loading={false}
+      onSubmit={onSubmit}
+      onUploadLogo={vi.fn()}
+      values={{
+        address: "Street 1",
+        contactEmail: "owner@example.com",
+        instagram: "@cafe.pa",
+        logoUrl: null,
+        name: "Cafe",
+        phoneCountryCode: "+507",
+        phoneNumber: "60000000",
+        primaryColor: "#111111",
+        requiredStamps: 8,
+        rewardText: "Gratis",
+      }}
+    />,
+  );
+
+  const countryCode = screen.getByRole("combobox", { name: "Código de país" });
+  expect(countryCode).toHaveTextContent("Panamá +507");
+  expect(screen.getByTitle("Bandera de Panamá")).toBeVisible();
+  await user.click(countryCode);
+  expect(screen.getByRole("option", { name: "Colombia +57" })).toBeInTheDocument();
+  expect(screen.getByTitle("Bandera de Colombia")).toBeVisible();
+
+  await user.click(screen.getByRole("option", { name: "México +52" }));
+  await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
+
+  expect(onSubmit).toHaveBeenCalledWith(
+    expect.objectContaining({ phoneCountryCode: "+52" }),
+  );
+});
+
 it("shows a logo upload error", async () => {
   const user = userEvent.setup();
 

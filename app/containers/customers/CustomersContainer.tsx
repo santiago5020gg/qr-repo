@@ -14,10 +14,12 @@ export function CustomersContainer() {
   const [queryInput, setQueryInput] = useState("");
   const [query, setQuery] = useState("");
   const [month, setMonth] = useState("all");
+  const [birthMonth, setBirthMonth] = useState("all");
+  const [birthDay, setBirthDay] = useState("all");
   const [page, setPage] = useState(1);
   const [selectedId, setSelectedId] = useState<string>();
   const business = useBusiness();
-  const { data, error, isLoading } = useCustomers({ month, page, query });
+  const { data, error, isLoading } = useCustomers({ birthDay, birthMonth, month, page, query });
   const primaryColor = business.data?.business?.primaryColor ?? DEFAULT_BRAND_COLOR;
 
   useEffect(() => {
@@ -34,8 +36,16 @@ export function CustomersContainer() {
   return (
     <>
       <CustomersPage
+        birthDay={birthDay}
+        birthMonth={birthMonth}
         items={data.items}
         locale={locale}
+        onBirthDayChange={(value) => { setBirthDay(value); setPage(1); }}
+        onBirthMonthChange={(value) => {
+          setBirthMonth(value);
+          setBirthDay("all");
+          setPage(1);
+        }}
         month={month}
         onMonthChange={(value) => { setMonth(value); setPage(1); }}
         onPageChange={setPage}

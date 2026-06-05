@@ -38,6 +38,29 @@ function createListPrisma(cycles: Array<{
   };
 }
 
+function createListPrismaWithMemberships(memberships: Array<{
+  customer: ReturnType<typeof createCustomer>;
+  cycles: Array<{
+    completedAt: Date | null;
+    events: Array<{
+      createdAt: Date;
+      id?: string;
+      type: "ADD" | "REMOVE";
+    }>;
+  }>;
+  id: string;
+}>) {
+  return {
+    membership: {
+      count: vi.fn().mockResolvedValue(memberships.length),
+      findMany: vi.fn().mockResolvedValue(memberships),
+    },
+    loyaltyProgram: {
+      findUnique: vi.fn().mockResolvedValue({ requiredStamps: 8 }),
+    },
+  };
+}
+
 function createDetailPrisma(cycles: Array<{
   completedAt: Date | null;
   events: Array<{
@@ -99,6 +122,55 @@ describe("customer query service", () => {
         },
       },
     }));
+  });
+
+  it("filters customers by birthday month and day", async () => {
+    const cycles = [{
+      completedAt: null,
+      events: [{
+        createdAt: new Date("2026-06-01T10:00:00.000Z"),
+        type: "ADD" as const,
+      }],
+    }];
+    const prisma = createListPrismaWithMemberships([
+      {
+        customer: createCustomer(),
+        cycles,
+        id: "membership_1",
+      },
+      {
+        customer: {
+          ...createCustomer(),
+          birthDate: new Date("1991-04-13T00:00:00.000Z"),
+          fullName: "Laura Perez",
+        },
+        cycles,
+        id: "membership_2",
+      },
+      {
+        customer: {
+          ...createCustomer(),
+          birthDate: new Date("1992-05-12T00:00:00.000Z"),
+          fullName: "Camilo Vargas",
+        },
+        cycles,
+        id: "membership_3",
+      },
+    ]);
+
+    const result = await listCustomers(prisma as never, {
+      birthDay: "12",
+      birthMonth: "4",
+      businessId: "business_1",
+      month: "all",
+      page: 1,
+      query: "",
+    });
+
+    expect(result.items.map((item) => item.fullName)).toEqual([
+      "Santiago Restrepo Burgos",
+    ]);
+    expect(result.total).toBe(1);
   });
 
   it("counts an added stamp as one visit", async () => {

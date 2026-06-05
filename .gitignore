@@ -1,1 +1,4 @@
 .worktrees/
+.playwright-mcp/
+.next-dev.err.log
+.next-dev.out.log

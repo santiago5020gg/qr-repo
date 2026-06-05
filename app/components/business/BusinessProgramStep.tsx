@@ -1,3 +1,4 @@
+import { CountryCodeSelect } from "@/components/ui/CountryCodeSelect";
 import { TextField } from "@/components/ui/TextField";
 
 import type { BusinessSettingsValues } from "@/components/business/BusinessSettingsForm";
@@ -31,7 +32,7 @@ export function BusinessProgramStep({
         type="email"
         value={values.contactEmail}
       />
-      <TextField
+      <CountryCodeSelect
         disabled={disabled}
         label="Código de país"
         onChange={(event) => onChange({ phoneCountryCode: event.target.value })}

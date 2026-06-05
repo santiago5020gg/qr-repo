@@ -5,9 +5,13 @@ import type { Locale } from "@/lib/i18n";
 import type { CustomerListItem } from "@/server/customers/customerQueryService";
 
 type CustomersPageProps = {
+  birthDay?: string;
+  birthMonth?: string;
   items: CustomerListItem[];
   locale: Locale;
   month?: string;
+  onBirthDayChange: (value: string) => void;
+  onBirthMonthChange: (value: string) => void;
   onMonthChange: (value: string) => void;
   onPageChange: (page: number) => void;
   onQueryChange: (value: string) => void;
@@ -18,9 +22,13 @@ type CustomersPageProps = {
 };
 
 export function CustomersPage({
+  birthDay = "all",
+  birthMonth = "all",
   items,
   locale,
   month = "all",
+  onBirthDayChange,
+  onBirthMonthChange,
   onMonthChange,
   onPageChange,
   onQueryChange,
@@ -36,7 +44,17 @@ export function CustomersPage({
         <h1 className="text-3xl font-bold">{locale === "es" ? "Clientes" : "Customers"}</h1>
         <p className="mt-1 text-sm text-slate-600">{total} {locale === "es" ? "clientes registrados" : "registered customers"}</p>
       </div>
-      <CustomerFilters locale={locale} month={month} onMonthChange={onMonthChange} onQueryChange={onQueryChange} query={query} />
+      <CustomerFilters
+        birthDay={birthDay}
+        birthMonth={birthMonth}
+        locale={locale}
+        month={month}
+        onBirthDayChange={onBirthDayChange}
+        onBirthMonthChange={onBirthMonthChange}
+        onMonthChange={onMonthChange}
+        onQueryChange={onQueryChange}
+        query={query}
+      />
       {items.length ? (
         <>
           <CustomerTable items={items} onSelect={onSelect} />

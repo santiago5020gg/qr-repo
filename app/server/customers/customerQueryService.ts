@@ -43,6 +43,8 @@ export type CustomerDetail = CustomerListItem & {
 };
 
 type ListCustomersInput = {
+  birthDay?: string;
+  birthMonth?: string;
   businessId: string;
   month: string;
   page: number;
@@ -140,25 +142,49 @@ function getCustomerFilter(query: string) {
   };
 }
 
+function getNumberFilter(value: string | undefined, minimum: number, maximum: number) {
+  if (!value || value === "all") return undefined;
+  const parsed = Number(value);
+  return Number.isInteger(parsed) && parsed >= minimum && parsed <= maximum ? parsed : undefined;
+}
+
+function matchesBirthday(
+  birthDate: Date,
+  birthMonth: number | undefined,
+  birthDay: number | undefined,
+) {
+  if (!birthMonth) return true;
+  const month = birthDate.getUTCMonth() + 1;
+  const day = birthDate.getUTCDate();
+  return month === birthMonth && (!birthDay || day === birthDay);
+}
+
 export async function listCustomers(
   prisma: PrismaClient,
-  { businessId, month, page, query }: ListCustomersInput,
+  { birthDay, birthMonth, businessId, month, page, query }: ListCustomersInput,
 ) {
+  const registrationRange = getRegistrationRange(month);
+  const customerFilter = getCustomerFilter(query);
+  const birthdayMonthFilter = getNumberFilter(birthMonth, 1, 12);
+  const birthdayDayFilter = birthdayMonthFilter ? getNumberFilter(birthDay, 1, 31) : undefined;
+  const shouldFilterBirthday = Boolean(birthdayMonthFilter);
   const where: Prisma.MembershipWhereInput = {
     businessId,
-    ...(getRegistrationRange(month) ? { createdAt: getRegistrationRange(month) } : {}),
-    ...(getCustomerFilter(query) ? { customer: getCustomerFilter(query) } : {}),
+    ...(registrationRange ? { createdAt: registrationRange } : {}),
+    ...(customerFilter ? { customer: customerFilter } : {}),
   };
   const [requiredProgram, total, memberships] = await Promise.all([
     prisma.loyaltyProgram.findUnique({
       where: { businessId },
       select: { requiredStamps: true },
     }),
-    prisma.membership.count({ where }),
+    shouldFilterBirthday ? Promise.resolve(0) : prisma.membership.count({ where }),
     prisma.membership.findMany({
       orderBy: { createdAt: "desc" },
-      skip: (page - 1) * PAGE_SIZE,
-      take: PAGE_SIZE,
+      ...(shouldFilterBirthday ? {} : {
+        skip: (page - 1) * PAGE_SIZE,
+        take: PAGE_SIZE,
+      }),
       where,
       select: {
         customer: {
@@ -183,12 +209,22 @@ export async function listCustomers(
     }),
   ]);
   const requiredStamps = requiredProgram?.requiredStamps ?? 0;
+  const filteredMemberships = shouldFilterBirthday
+    ? memberships.filter((membership) => matchesBirthday(
+        membership.customer.birthDate,
+        birthdayMonthFilter,
+        birthdayDayFilter,
+      ))
+    : memberships;
+  const pageMemberships = shouldFilterBirthday
+    ? filteredMemberships.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+    : filteredMemberships;
 
   return {
-    items: memberships.map((membership) => toListItem(membership, requiredStamps)),
+    items: pageMemberships.map((membership) => toListItem(membership, requiredStamps)),
     page,
     pageSize: PAGE_SIZE,
-    total,
+    total: shouldFilterBirthday ? filteredMemberships.length : total,
   };
 }
 

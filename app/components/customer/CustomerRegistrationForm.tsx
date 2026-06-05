@@ -1,8 +1,9 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 
 import type { PublicBusiness } from "@/hooks/usePublicBusiness";
 import { Button } from "@/components/ui/Button";
+import { CountryCodeSelect } from "@/components/ui/CountryCodeSelect";
 
 export type CustomerRegistrationValues = {
   birthDay: number;
@@ -18,6 +19,7 @@ export type CustomerRegistrationValues = {
 
 type CustomerRegistrationFormProps = {
   business: PublicBusiness;
+  draftKey?: string;
   error?: string | null;
   loading?: boolean;
   locale: "es" | "en";
@@ -55,15 +57,8 @@ function range(from: number, to: number) {
   return Array.from({ length: to - from + 1 }, (_, index) => from + index);
 }
 
-export function CustomerRegistrationForm({
-  business,
-  error,
-  loading = false,
-  locale,
-  onSubmit,
-}: CustomerRegistrationFormProps) {
-  const copy = labels[locale];
-  const [values, setValues] = useState<CustomerRegistrationValues>({
+function createInitialValues(locale: "es" | "en"): CustomerRegistrationValues {
+  return {
     birthDay: 0,
     birthMonth: 0,
     birthYear: 0,
@@ -71,9 +66,40 @@ export function CustomerRegistrationForm({
     email: "",
     fullName: "",
     locale,
-    phoneCountryCode: "",
+    phoneCountryCode: "+507",
     phoneNumber: "",
-  });
+  };
+}
+
+function readDraft(draftKey: string | undefined, locale: "es" | "en") {
+  const fallback = createInitialValues(locale);
+  if (!draftKey || typeof window === "undefined") return fallback;
+
+  try {
+    const stored = window.sessionStorage.getItem(draftKey);
+    if (!stored) return fallback;
+    const parsed = JSON.parse(stored) as Partial<CustomerRegistrationValues>;
+
+    return {
+      ...fallback,
+      ...parsed,
+      locale,
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+export function CustomerRegistrationForm({
+  business,
+  draftKey,
+  error,
+  loading = false,
+  locale,
+  onSubmit,
+}: CustomerRegistrationFormProps) {
+  const copy = labels[locale];
+  const [values, setValues] = useState<CustomerRegistrationValues>(() => readDraft(draftKey, locale));
   const valid = useMemo(
     () =>
       Boolean(
@@ -91,6 +117,11 @@ export function CustomerRegistrationForm({
 
   const update = (next: Partial<CustomerRegistrationValues>) =>
     setValues((current) => ({ ...current, ...next }));
+
+  useEffect(() => {
+    if (!draftKey) return;
+    window.sessionStorage.setItem(draftKey, JSON.stringify(values));
+  }, [draftKey, values]);
 
   return (
     <form
@@ -123,11 +154,13 @@ export function CustomerRegistrationForm({
           {copy.name}
           <input className="rounded-lg border border-slate-300 px-3 py-2" onChange={(event) => update({ fullName: event.target.value })} value={values.fullName} />
         </label>
-        <div className="grid grid-cols-[7rem_1fr] gap-3">
-          <label className="grid gap-1 text-sm font-medium">
-            {copy.phoneCode}
-            <input className="rounded-lg border border-slate-300 px-3 py-2" onChange={(event) => update({ phoneCountryCode: event.target.value })} value={values.phoneCountryCode} />
-          </label>
+        <div className="grid gap-3 sm:grid-cols-[12rem_1fr]">
+          <CountryCodeSelect
+            disabled={loading}
+            label={copy.phoneCode}
+            onChange={(event) => update({ phoneCountryCode: event.target.value })}
+            value={values.phoneCountryCode}
+          />
           <label className="grid gap-1 text-sm font-medium">
             {copy.phone}
             <input className="rounded-lg border border-slate-300 px-3 py-2" onChange={(event) => update({ phoneNumber: event.target.value })} value={values.phoneNumber} />

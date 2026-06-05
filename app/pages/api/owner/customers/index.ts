@@ -21,6 +21,8 @@ export default async function handler(request: NextApiRequest, response: NextApi
   const pageValue = typeof request.query.page === "string" ? Number(request.query.page) : 1;
   const page = Number.isInteger(pageValue) && pageValue > 0 ? pageValue : 1;
   return response.status(200).json(await listCustomers(prisma, {
+    birthDay: typeof request.query.birthDay === "string" ? request.query.birthDay : "all",
+    birthMonth: typeof request.query.birthMonth === "string" ? request.query.birthMonth : "all",
     businessId: business.id,
     month: typeof request.query.month === "string" ? request.query.month : "all",
     page,
